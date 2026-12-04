@@ -603,36 +603,47 @@
 
   <script>
     // =========================================================================
-    // === PENGATURAN LAGU YOUTUBE (SUDAH DIISI SESUAI LINK KAMU) ===
-    // Video: System Of A Down - Violent Pornography (Official Audio)
-    // Link: https://youtu.be/WWXcpWliHSY?si=4fYwkFyVCvsO4c-T&t=32
+    // === PENGATURAN LAGU (EDIT DI SINI) ===
+    // Bisa pakai file MP3 lokal (misal './lagu.mp3') ATAU link YouTube
     // =========================================================================
+    const CUSTOM_MP3_URL = ''; // Contoh jika pakai file lokal: './lagu.mp3'
+
     const YOUTUBE_VIDEO_ID = 'WWXcpWliHSY';
-    const YOUTUBE_START_SECONDS = 32; // Mulai dari detik ke-32 (&t=32)
-
-    // Jika suatu saat ingin ganti pakai file MP3 lokal (misal './lagu.mp3'),
-    // isi variabel di bawah ini (kalau kosong '', otomatis pakai YouTube di atas):
-    const CUSTOM_MP3_URL = '';
+    const YOUTUBE_START_SECONDS = 32;
 
     // =========================================================================
-    // AUDIO CONTROLLER (YOUTUBE IFRAME API + FALLBACK MP3)
+    // AUDIO CONTROLLER (YOUTUBE IFRAME API + MP3 LOKAL + LOOP DETIK KE-32)
     // =========================================================================
     let ytPlayer = null;
     let ytReady = false;
     let wantMusicPlaying = false;
     let customAudioEl = null;
+    let ytApiScriptRequested = false;
 
-    if (CUSTOM_MP3_URL) {
-      customAudioEl = new Audio(CUSTOM_MP3_URL);
-      customAudioEl.loop = true;
-    } else {
+    function createCustomAudio() {
+      if (!CUSTOM_MP3_URL) return null;
+      const audio = new Audio(CUSTOM_MP3_URL);
+      audio.loop = true;
+      audio.preload = 'auto';
+      return audio;
+    }
+
+    customAudioEl = createCustomAudio();
+
+    function ensureYouTubeAPI() {
+      if (CUSTOM_MP3_URL || ytApiScriptRequested || window.YT) return;
+      ytApiScriptRequested = true;
       const tag = document.createElement('script');
       tag.src = 'https://www.youtube.com/iframe_api';
       document.head.appendChild(tag);
     }
 
-    window.onYouTubeIframeAPIReady = function () {
-      if (CUSTOM_MP3_URL) return;
+    if (!CUSTOM_MP3_URL) {
+      ensureYouTubeAPI();
+    }
+
+    function initYouTubePlayer(autoPlayAfterReady = false) {
+      if (CUSTOM_MP3_URL || ytPlayer || !window.YT || !YT.Player) return;
       ytPlayer = new YT.Player('yt-player', {
         height: '120',
         width: '120',
@@ -644,50 +655,71 @@
           playlist: YOUTUBE_VIDEO_ID,
           start: YOUTUBE_START_SECONDS,
           playsinline: 1,
-          rel: 0
+          rel: 0,
+          origin: window.location.origin || undefined
         },
         events: {
-          onReady: function () {
+          onReady: function (event) {
             ytReady = true;
-            if (wantMusicPlaying) {
-              playBackgroundMusic();
+            if (wantMusicPlaying || autoPlayAfterReady) {
+              event.target.seekTo(YOUTUBE_START_SECONDS, true);
+              event.target.unMute();
+              event.target.setVolume(100);
+              event.target.playVideo();
             }
           },
           onStateChange: function (event) {
-            // Ulangi dari detik ke-32 saat video selesai
-            if (event.data === YT.PlayerState.ENDED && wantMusicPlaying) {
+            if (event.data === YT.PlayerState.ENDED && wantMusicPlaying && ytPlayer) {
               ytPlayer.seekTo(YOUTUBE_START_SECONDS, true);
               ytPlayer.playVideo();
             }
           }
         }
       });
+    }
+
+    window.onYouTubeIframeAPIReady = function () {
+      initYouTubePlayer(wantMusicPlaying);
     };
 
     function playBackgroundMusic() {
       wantMusicPlaying = true;
-      if (customAudioEl) {
+
+      if (CUSTOM_MP3_URL) {
+        if (!customAudioEl) customAudioEl = createCustomAudio();
         customAudioEl.currentTime = 0;
         customAudioEl.play().catch(() => {});
         return;
       }
+
+      ensureYouTubeAPI();
+
+      if (!ytPlayer && window.YT && YT.Player) {
+        initYouTubePlayer(true);
+      }
+
       if (ytReady && ytPlayer && typeof ytPlayer.playVideo === 'function') {
-        ytPlayer.seekTo(YOUTUBE_START_SECONDS, true);
-        ytPlayer.unMute();
-        ytPlayer.setVolume(100);
-        ytPlayer.playVideo();
+        try {
+          ytPlayer.seekTo(YOUTUBE_START_SECONDS, true);
+          ytPlayer.unMute();
+          ytPlayer.setVolume(100);
+          ytPlayer.playVideo();
+        } catch (err) {}
       }
     }
 
     function stopBackgroundMusic() {
       wantMusicPlaying = false;
+
       if (customAudioEl) {
         customAudioEl.pause();
         customAudioEl.currentTime = 0;
-        return;
       }
-      if (ytReady && ytPlayer && typeof ytPlayer.stopVideo === 'function') {
-        ytPlayer.stopVideo();
+
+      if (ytPlayer && typeof ytPlayer.stopVideo === 'function') {
+        try {
+          ytPlayer.stopVideo();
+        } catch (err) {}
       }
     }
 
