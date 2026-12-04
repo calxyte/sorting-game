@@ -24,7 +24,7 @@
       --liquid-pink: #f48fb1;
       --liquid-blue: #2659b5;
 
-      /* Mobile-first fluid tube sizing: muat 5 tabung + jarak di layar 320px hingga desktop */
+      /* Mobile-first fluid tube sizing */
       --tube-w: clamp(44px, 14.5vw, 68px);
       --tube-h: clamp(165px, 32dvh, 245px);
       --tube-gap: clamp(7px, 2.4vw, 20px);
@@ -398,7 +398,7 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 30;
+      z-index: 20;
     }
 
     .tube-slot {
@@ -410,6 +410,7 @@
       display: flex;
       justify-content: center;
       align-items: flex-end;
+      transform-origin: center center;
       transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
       will-change: transform;
     }
@@ -678,7 +679,7 @@
       font-size: 1.1rem;
     }
 
-    /* Short mobile screen safeguard (landscape or compact phones) */
+    /* Short mobile screen safeguard */
     @media (max-height: 560px) {
       :root {
         --tube-h: 145px;
@@ -696,7 +697,7 @@
       }
     }
 
-    /* Desktop hover & keyboard enhancements (only devices with fine pointer/mouse) */
+    /* Desktop hover & keyboard enhancements */
     @media (hover: hover) and (pointer: fine) {
       .tube-slot:hover:not(.selected) {
         transform: translateY(-7px) rotate(1deg);
@@ -857,7 +858,7 @@
 
       <div class="time-box">
         <div class="time-label">Waktu Pengerjaan</div>
-        <div class="time-value" id="recap-time">00 menit 00 detik</div>
+        <div class="time-value" id="recap-time">0.00 detik</div>
       </div>
 
       <div class="recap-headset-note hidden" id="recap-headset-note">
@@ -1241,7 +1242,7 @@
     // Tap empty background area to cancel selection comfortably on mobile
     playfieldWrap.addEventListener("pointerdown", (e) => {
       if (e.target === playfieldWrap || e.target === tubesRow) {
-        if (selectedTubeIdx !== null) {
+        if (selectedTubeIdx !== null && !activePour) {
           selectedTubeIdx = null;
           AudioEngine.playPopSfx(380);
           setReaction("Pilihan dibatalkan.");
@@ -1264,16 +1265,7 @@
     function handleTubeTap(idx) {
       if (isGameWon) return;
 
-      if (activePour) {
-        const elapsed = performance.now() - activePour.startTime;
-        const progress = elapsed / activePour.duration;
-        if (progress < 0.5) {
-          return;
-        }
-        if (queuedMoves.length >= 1) {
-          return;
-        }
-      }
+      const isPouring = Boolean(activePour);
 
       if (selectedTubeIdx === null) {
         if (logicalTubes[idx].length === 0) {
@@ -1288,6 +1280,7 @@
       }
 
       if (selectedTubeIdx === idx) {
+        if (isPouring) return;
         selectedTubeIdx = null;
         AudioEngine.playPopSfx(400);
         setReaction("Batal memilih tabung.");
@@ -1317,7 +1310,12 @@
           startNextPour();
         }
       } else {
-        if (logicalTubes[toIdx].length > 0 && !activePour) {
+        if (isPouring) {
+          triggerInvalidShake(toIdx);
+          return;
+        }
+
+        if (logicalTubes[toIdx].length > 0) {
           selectedTubeIdx = toIdx;
           AudioEngine.playPopSfx(500);
           setReaction(`Ganti ke tabung ${toIdx + 1}!`);
@@ -1343,7 +1341,7 @@
         color: move.color,
         count: move.count,
         startTime: performance.now(),
-        duration: 1000,
+        duration: 420,
         appliedVisual: false
       };
 
@@ -1363,18 +1361,39 @@
 
       if (srcSlot && dstSlot) {
         const playRect = playfieldWrap.getBoundingClientRect();
+        const rowRect = tubesRow.getBoundingClientRect();
 
-        const srcBaseX = srcSlot.offsetLeft + srcSlot.offsetWidth / 2;
-        const dstBaseX = dstSlot.offsetLeft + dstSlot.offsetWidth / 2;
+        // Posisi pusat dasar tabung sumber & tujuan dalam koordinat playfield
+        const srcCenterX = (rowRect.left - playRect.left) + srcSlot.offsetLeft + srcSlot.offsetWidth / 2;
+        const srcCenterY = (rowRect.top - playRect.top) + srcSlot.offsetTop + srcSlot.offsetHeight / 2;
+        const dstCenterX = (rowRect.left - playRect.left) + dstSlot.offsetLeft + dstSlot.offsetWidth / 2;
+        const dstTopY = (rowRect.top - playRect.top) + dstSlot.offsetTop;
 
-        const dir = srcBaseX < dstBaseX ? 1 : -1;
-        const targetOffsetX = (dstBaseX - srcBaseX) - dir * (srcSlot.offsetWidth * 0.6);
-        const targetOffsetY = -Math.min(54, srcSlot.offsetHeight * 0.25);
-        const targetAngle = dir * 56;
+        const w = srcSlot.offsetWidth;
+        const h = srcSlot.offsetHeight;
+        const dir = srcCenterX < dstCenterX ? 1 : -1;
+
+        // Sudut kemiringan menuang (dalam derajat & radian)
+        const tiltDeg = 64;
+        const targetAngle = dir * tiltDeg;
+        const rad = (targetAngle * Math.PI) / 180;
+
+        // Koordinat lokal bibir tabung bagian bawah saat miring terhadap pusat tabung (transform-origin: center center)
+        const lipLocalX = dir * (w * 0.44);
+        const lipLocalY = -(h * 0.5);
+        const rotatedLipOffsetX = lipLocalX * Math.cos(rad) - lipLocalY * Math.sin(rad);
+        const rotatedLipOffsetY = lipLocalX * Math.sin(rad) + lipLocalY * Math.cos(rad);
+
+        // Posisikan tabung sumber sehingga ujung bibirnya tepat berada di atas tengah mulut tabung tujuan
+        const desiredSpoutX = dstCenterX;
+        const desiredSpoutY = dstTopY - 26;
+
+        const targetOffsetX = (desiredSpoutX - rotatedLipOffsetX) - srcCenterX;
+        const targetOffsetY = (desiredSpoutY - rotatedLipOffsetY) - srcCenterY;
 
         let moveFactor = 0;
-        if (t < 0.28) {
-          const p = t / 0.28;
+        if (t < 0.25) {
+          const p = t / 0.25;
           moveFactor = 1 - Math.pow(1 - p, 3);
         } else if (t <= 0.78) {
           moveFactor = 1;
@@ -1390,29 +1409,27 @@
         srcSlot.style.zIndex = "25";
         srcSlot.style.transform = `translate(${curX}px, ${curY}px) rotate(${curAngle}deg)`;
 
+        // Aliran air lurus vertikal dari ujung bibir tabung tepat masuk ke tengah tabung tujuan
         pourCanvas.innerHTML = "";
-        if (t >= 0.22 && t <= 0.80) {
-          const updatedSrcRect = srcSlot.getBoundingClientRect();
-          const updatedDstRect = dstSlot.getBoundingClientRect();
+        if (t >= 0.20 && t <= 0.80) {
+          const curRad = (curAngle * Math.PI) / 180;
+          const spoutX = srcCenterX + curX + (lipLocalX * Math.cos(curRad) - lipLocalY * Math.sin(curRad));
+          const spoutY = srcCenterY + curY + (lipLocalX * Math.sin(curRad) + lipLocalY * Math.cos(curRad));
 
-          const startX = (dir === 1 ? updatedSrcRect.right - 6 : updatedSrcRect.left + 6) - playRect.left;
-          const startY = updatedSrcRect.top + 10 - playRect.top;
+          const targetLevel = Math.min(TUBE_CAPACITY, visualTubes[to].length + (activePour.appliedVisual ? 0 : count));
+          const fillRatio = Math.max(0.15, (targetLevel - 0.35) / TUBE_CAPACITY);
+          const endY = dstTopY + h * (1 - fillRatio * 0.86);
 
-          const endX = (updatedDstRect.left + updatedDstRect.width / 2) - playRect.left;
-          const fillRatio = (visualTubes[to].length + 0.5) / TUBE_CAPACITY;
-          const endY = (updatedDstRect.bottom - updatedDstRect.height * Math.min(0.85, fillRatio)) - playRect.top;
+          const streamProg = Math.min(1, (t - 0.20) / 0.14);
+          const curEndY = spoutY + (endY - spoutY) * streamProg;
 
-          const streamProg = Math.min(1, (t - 0.22) / 0.16);
-          const curEndY = startY + (endY - startY) * streamProg;
-
-          const ctrlX = (startX + endX) / 2 + dir * 4;
-          const ctrlY = (startY + curEndY) / 2;
-          const pathData = `M ${startX} ${startY} Q ${ctrlX} ${ctrlY} ${endX} ${curEndY}`;
+          // Garis lurus vertikal presisi (tidak miring-miring)
+          const pathData = `M ${spoutX.toFixed(1)} ${spoutY.toFixed(1)} L ${spoutX.toFixed(1)} ${curEndY.toFixed(1)}`;
 
           const outline = document.createElementNS("http://www.w3.org/2000/svg", "path");
           outline.setAttribute("d", pathData);
           outline.setAttribute("stroke", "#1e4c9a");
-          outline.setAttribute("stroke-width", "9.5");
+          outline.setAttribute("stroke-width", "9");
           outline.setAttribute("stroke-linecap", "round");
           outline.setAttribute("fill", "none");
           pourCanvas.appendChild(outline);
@@ -1420,7 +1437,7 @@
           const stream = document.createElementNS("http://www.w3.org/2000/svg", "path");
           stream.setAttribute("d", pathData);
           stream.setAttribute("stroke", COLORS[color].stream);
-          stream.setAttribute("stroke-width", "6");
+          stream.setAttribute("stroke-width", "5.5");
           stream.setAttribute("stroke-linecap", "round");
           stream.setAttribute("fill", "none");
           pourCanvas.appendChild(stream);
@@ -1479,12 +1496,10 @@
       });
     }
 
-    function formatDurationIndonesian(ms) {
-      const totalSeconds = Math.max(1, Math.floor(ms / 1000));
-      const minutes = Math.floor(totalSeconds / 60);
-      const seconds = totalSeconds % 60;
-      const pad = (n) => String(n).padStart(2, "0");
-      return `${pad(minutes)} menit ${pad(seconds)} detik`;
+    // Format waktu dalam detik dengan 2 desimal (contoh: 75.30 detik)
+    function formatDurationSeconds(ms) {
+      const seconds = Math.max(0.01, ms / 1000);
+      return `${seconds.toFixed(2)} detik`;
     }
 
     function handlePuzzleCompleted() {
@@ -1492,7 +1507,7 @@
       isGameWon = true;
 
       const elapsedMs = performance.now() - startTimeMs;
-      recapTime.textContent = formatDurationIndonesian(elapsedMs);
+      recapTime.textContent = formatDurationSeconds(elapsedMs);
 
       if (isMusicMode) {
         recapModeTag.classList.remove("hidden");
@@ -1576,7 +1591,7 @@
 
     document.getElementById("btn-recap-home").addEventListener("click", returnToMainMenu);
 
-    // Desktop Keyboard Shortcuts (1-5 to select/pour tubes, R to restart, Escape to deselect)
+    // Desktop Keyboard Shortcuts
     window.addEventListener("keydown", (e) => {
       if (gameScreen.classList.contains("hidden") || winModal.classList.contains("active")) return;
 
@@ -1584,7 +1599,7 @@
       if (keyNum >= 1 && keyNum <= visualTubes.length) {
         e.preventDefault();
         handleTubeTap(keyNum - 1);
-      } else if (e.key === "Escape" && selectedTubeIdx !== null) {
+      } else if (e.key === "Escape" && selectedTubeIdx !== null && !activePour) {
         selectedTubeIdx = null;
         AudioEngine.playPopSfx(380);
         setReaction("Pilihan dibatalkan.");
