@@ -646,7 +646,94 @@
       min-height: 48px;
       font-size: 1.12rem;
     }
+    /*musik*/
 
+  <div id="yt-hidden-holder">
+    <div id="yt-player"></div>
+  </div>
+
+  <script>
+  const YOUTUBE_VIDEO_ID = 'WWXcpWliHSY';
+  const YOUTUBE_START_SECONDS = 32;
+  const CUSTOM_MP3_URL = '';
+
+  let ytPlayer = null;
+  let ytReady = false;
+  let wantMusicPlaying = false;
+  let customAudioEl = null;
+  let ytPlayer = null;
+  let ytReady = false;
+  let wantMusicPlaying = false;
+  let customAudioEl = null;
+
+  if (CUSTOM_MP3_URL) {
+    customAudioEl = new Audio(CUSTOM_MP3_URL);
+    customAudioEl.loop = true;
+  } else {
+    const tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(tag);
+  }
+
+  window.onYouTubeIframeAPIReady = function () {
+    if (CUSTOM_MP3_URL) return;
+    ytPlayer = new YT.Player('yt-player', {
+      height: '120',
+      width: '120',
+      videoId: YOUTUBE_VIDEO_ID,
+      playerVars: {
+        autoplay: 0,
+        controls: 0,
+        loop: 1,
+        playlist: YOUTUBE_VIDEO_ID,
+        start: YOUTUBE_START_SECONDS,
+        playsinline: 1,
+        rel: 0
+    },
+    events: {
+      onReady: function () {
+      ytReady = true;
+          if (wantMusicPlaying) {
+            playBackgroundMusic();
+          }
+        },
+        onStateChange: function (event) {
+          if (event.data === YT.PlayerState.ENDED && wantMusicPlaying) {
+            ytPlayer.seekTo(YOUTUBE_START_SECONDS, true);
+            ytPlayer.playVideo();
+          }
+        }
+      }
+    });
+  };
+
+  function playBackgroundMusic() {
+    wantMusicPlaying = true;
+    if (customAudioEl) {
+      customAudioEl.currentTime = 0;
+      customAudioEl.play().catch(() => {});
+      return;
+    }
+    if (ytReady && ytPlayer && typeof ytPlayer.playVideo === 'function') {
+      ytPlayer.seekTo(YOUTUBE_START_SECONDS, true);
+      ytPlayer.unMute();
+      ytPlayer.setVolume(100);
+      ytPlayer.playVideo();
+    }
+  }
+
+  function stopBackgroundMusic() {
+    wantMusicPlaying = false;
+    if (customAudioEl) {
+      customAudioEl.pause();
+      customAudioEl.currentTime = 0;
+      return;
+    }
+    if (ytReady && ytPlayer && typeof ytPlayer.stopVideo === 'function') {
+      ytPlayer.stopVideo();
+    }
+  }
+    
     /* Desktop hover polish */
     @media (min-width: 600px) {
       :root {
