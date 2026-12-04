@@ -1265,9 +1265,6 @@
       if (isGameWon) return;
 
       if (activePour) {
-        const elapsed = performance.now() - activePour.startTime;
-        const progress = elapsed / activePour.duration;
-        if (progress < 0.5) {
           return;
         }
         if (queuedMoves.length >= 1) {
