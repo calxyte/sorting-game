@@ -976,63 +976,28 @@
           ambientTimer = null;
         }
       }
-      
+
       function startMusic() {
         stopMusic();
         isPlayingMusic = true;
         ensureContext();
-      
+
         const trimmedUrl = (CUSTOM_MUSIC_URL || "").trim();
         if (trimmedUrl.length > 0) {
           try {
             customAudioEl = new Audio(trimmedUrl);
-            customAudioEl.loop = false;
+            customAudioEl.loop = true;
             customAudioEl.volume = 0.7;
-            customAudioEl.preload = "auto";
-      
-            const seekToStart = () => {
-              const safeStart = Math.min(
-                CUSTOM_MUSIC_START_SECONDS,
-                Math.max(0, (customAudioEl.duration || 0) - 0.1)
-              );
-              customAudioEl.currentTime = safeStart;
-            };
-      
-            customAudioEl.onloadedmetadata = () => {
-              seekToStart();
-      
-              const playPromise = customAudioEl.play();
-              if (playPromise && typeof playPromise.catch === "function") {
-                playPromise.catch(() => {
-                  if (isPlayingMusic) startFallbackAmbient();
-                });
-              }
-            };
-      
-            customAudioEl.onended = () => {
-              if (!isPlayingMusic) return;
-              seekToStart();
-              const playPromise = customAudioEl.play();
-              if (playPromise && typeof playPromise.catch === "function") {
-                playPromise.catch(() => {
-                  if (isPlayingMusic) startFallbackAmbient();
-                });
-              }
-            };
-      
             customAudioEl.onerror = () => {
               if (isPlayingMusic) startFallbackAmbient();
             };
-      
+            const playPromise = customAudioEl.play();
+            if (playPromise && typeof playPromise.catch === "function") {
+              playPromise.catch(() => {
+                if (isPlayingMusic) startFallbackAmbient();
+              });
+            }
             return;
-          } catch (_) {
-            startFallbackAmbient();
-            return;
-          }
-        }
-      
-        startFallbackAmbient();
-      }
           } catch (_) {
             startFallbackAmbient();
             return;
