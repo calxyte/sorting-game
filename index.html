@@ -647,18 +647,6 @@
       font-size: 1.12rem;
     }
 
-    /* Hidden YouTube Player Container */
-    #yt-hidden-holder {
-      position: fixed;
-      width: 1px;
-      height: 1px;
-      opacity: 0.001;
-      pointer-events: none;
-      bottom: 0;
-      left: 0;
-      overflow: hidden;
-    }
-
     /* Desktop hover polish */
     @media (min-width: 600px) {
       :root {
@@ -850,20 +838,19 @@
     </div>
   </div>
 
-  <!-- Player YouTube Tersembunyi -->
-  <div id="yt-hidden-holder">
-    <div id="yt-player"></div>
-  </div>
-
   <script>
     // =========================================================================
-    // === PENGATURAN LAGU (EDIT DI SINI) ===
-    // Bisa pakai file MP3 lokal (misal './lagu.mp3') ATAU link YouTube
+    // === MASUKKAN LAGU KAMU DI SINI ===
     // =========================================================================
-    const CUSTOM_MP3_URL = ''; // Contoh jika pakai file lokal: './lagu.mp3'
-
-    const YOUTUBE_VIDEO_ID = 'WWXcpWliHSY';
-    const YOUTUBE_START_SECONDS = 32;
+    // Ganti nilai CUSTOM_MUSIC_URL di bawah ini dengan lagu pilihanmu sendiri!
+    // Contoh 1 (file satu folder dengan index.html): const CUSTOM_MUSIC_URL = "lagu-kamu.mp3";
+    // Contoh 2 (link URL file audio langsung):       const CUSTOM_MUSIC_URL = "https://example.com/musik.mp3";
+    // Contoh 3 (data Base64 audio):                  const CUSTOM_MUSIC_URL = "data:audio/mp3;base64,...";
+    //
+    // Catatan: Jika dikosongkan ("") atau file gagal dimuat, game otomatis
+    // memutar melodi lo-fi/ambient lembut bawaan agar tetap berjalan tanpa error.
+    const CUSTOM_MUSIC_URL = "";
+    // =========================================================================
 
     // Color Palette matching the 3 liquid colors in warm hand-drawn tones
     const COLORS = {
@@ -910,143 +897,129 @@
     let queuedMoves = [];
     let activePour = null;
 
-    // =========================================================================
-    // AUDIO CONTROLLER (YOUTUBE IFRAME API + MP3 LOKAL + LOOP DETIK KE-32)
-    // =========================================================================
-    let ytPlayer = null;
-    let ytReady = false;
-    let wantMusicPlaying = false;
-    let customAudioEl = null;
-    let ytApiScriptRequested = false;
-    let sfxAudioCtx = null;
+    // Audio Manager (Custom Audio + Web Audio API Fallback + Cute SFX)
+    const AudioEngine = (() => {
+      let customAudioEl = null;
+      let audioCtx = null;
+      let ambientTimer = null;
+      let isPlayingMusic = false;
+      let noteStep = 0;
 
-    function createCustomAudio() {
-      if (!CUSTOM_MP3_URL) return null;
-      const audio = new Audio(CUSTOM_MP3_URL);
-      audio.loop = true;
-      audio.preload = 'auto';
-      return audio;
-    }
+      function ensureContext() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+      }
 
-    customAudioEl = createCustomAudio();
+      function playPopSfx(pitch = 520) {
+        try {
+          ensureContext();
+          if (!audioCtx) return;
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(pitch, now);
+          osc.frequency.exponentialRampToValueAtTime(pitch * 1.4, now + 0.075);
+          gain.gain.setValueAtTime(0.055, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } catch (_) {}
+      }
 
-    function ensureYouTubeAPI() {
-      if (CUSTOM_MP3_URL || ytApiScriptRequested || window.YT) return;
-      ytApiScriptRequested = true;
-      const tag = document.createElement('script');
-      tag.src = 'https://www.youtube.com/iframe_api';
-      document.head.appendChild(tag);
-    }
+      function startFallbackAmbient() {
+        stopFallbackAmbient();
+        ensureContext();
+        if (!audioCtx) return;
 
-    if (!CUSTOM_MP3_URL) {
-      ensureYouTubeAPI();
-    }
+        const notes = [261.63, 329.63, 392.00, 493.88, 523.25, 392.00, 329.63, 293.66];
+        noteStep = 0;
 
-    function initYouTubePlayer(autoPlayAfterReady = false) {
-      if (CUSTOM_MP3_URL || ytPlayer || !window.YT || !YT.Player) return;
-      ytPlayer = new YT.Player('yt-player', {
-        height: '120',
-        width: '120',
-        videoId: YOUTUBE_VIDEO_ID,
-        playerVars: {
-          autoplay: 0,
-          controls: 0,
-          loop: 1,
-          playlist: YOUTUBE_VIDEO_ID,
-          start: YOUTUBE_START_SECONDS,
-          playsinline: 1,
-          rel: 0,
-          origin: window.location.origin || undefined
-        },
-        events: {
-          onReady: function (event) {
-            ytReady = true;
-            if (wantMusicPlaying || autoPlayAfterReady) {
-              event.target.seekTo(YOUTUBE_START_SECONDS, true);
-              event.target.unMute();
-              event.target.setVolume(100);
-              event.target.playVideo();
+        const playStep = () => {
+          if (!isPlayingMusic || !audioCtx) return;
+          try {
+            const now = audioCtx.currentTime;
+            const freq = notes[noteStep % notes.length];
+            noteStep++;
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.05, now + 0.12);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.15);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 1.2);
+          } catch (_) {}
+        };
+
+        playStep();
+        ambientTimer = setInterval(playStep, 780);
+      }
+
+      function stopFallbackAmbient() {
+        if (ambientTimer) {
+          clearInterval(ambientTimer);
+          ambientTimer = null;
+        }
+      }
+
+      function startMusic() {
+        stopMusic();
+        isPlayingMusic = true;
+        ensureContext();
+
+        const trimmedUrl = (CUSTOM_MUSIC_URL || "").trim();
+        if (trimmedUrl.length > 0) {
+          try {
+            customAudioEl = new Audio(trimmedUrl);
+            customAudioEl.loop = true;
+            customAudioEl.volume = 0.7;
+            customAudioEl.onerror = () => {
+              if (isPlayingMusic) startFallbackAmbient();
+            };
+            const playPromise = customAudioEl.play();
+            if (playPromise && typeof playPromise.catch === "function") {
+              playPromise.catch(() => {
+                if (isPlayingMusic) startFallbackAmbient();
+              });
             }
-          },
-          onStateChange: function (event) {
-            if (event.data === YT.PlayerState.ENDED && wantMusicPlaying && ytPlayer) {
-              ytPlayer.seekTo(YOUTUBE_START_SECONDS, true);
-              ytPlayer.playVideo();
-            }
+            return;
+          } catch (_) {
+            startFallbackAmbient();
+            return;
           }
         }
-      });
-    }
 
-    window.onYouTubeIframeAPIReady = function () {
-      initYouTubePlayer(wantMusicPlaying);
-    };
-
-    function playBackgroundMusic() {
-      wantMusicPlaying = true;
-
-      if (CUSTOM_MP3_URL) {
-        if (!customAudioEl) customAudioEl = createCustomAudio();
-        customAudioEl.currentTime = 0;
-        customAudioEl.play().catch(() => {});
-        return;
+        startFallbackAmbient();
       }
 
-      ensureYouTubeAPI();
-
-      if (!ytPlayer && window.YT && YT.Player) {
-        initYouTubePlayer(true);
-      }
-
-      if (ytReady && ytPlayer && typeof ytPlayer.playVideo === 'function') {
-        try {
-          ytPlayer.seekTo(YOUTUBE_START_SECONDS, true);
-          ytPlayer.unMute();
-          ytPlayer.setVolume(100);
-          ytPlayer.playVideo();
-        } catch (err) {}
-      }
-    }
-
-    function stopBackgroundMusic() {
-      wantMusicPlaying = false;
-
-      if (customAudioEl) {
-        customAudioEl.pause();
-        customAudioEl.currentTime = 0;
-      }
-
-      if (ytPlayer && typeof ytPlayer.stopVideo === 'function') {
-        try {
-          ytPlayer.stopVideo();
-        } catch (err) {}
-      }
-    }
-
-    function playPopSfx(pitch = 520) {
-      try {
-        if (!sfxAudioCtx) {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          if (Ctx) sfxAudioCtx = new Ctx();
+      function stopMusic() {
+        isPlayingMusic = false;
+        stopFallbackAmbient();
+        if (customAudioEl) {
+          try {
+            customAudioEl.pause();
+            customAudioEl.currentTime = 0;
+          } catch (_) {}
+          customAudioEl = null;
         }
-        if (sfxAudioCtx && sfxAudioCtx.state === "suspended") {
-          sfxAudioCtx.resume().catch(() => {});
-        }
-        if (!sfxAudioCtx) return;
-        const now = sfxAudioCtx.currentTime;
-        const osc = sfxAudioCtx.createOscillator();
-        const gain = sfxAudioCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(pitch, now);
-        osc.frequency.exponentialRampToValueAtTime(pitch * 1.4, now + 0.075);
-        gain.gain.setValueAtTime(0.055, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
-        osc.connect(gain);
-        gain.connect(sfxAudioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.09);
-      } catch (_) {}
-    }
+      }
+
+      return { startMusic, stopMusic, playPopSfx };
+    })();
 
     // DOM Elements
     const menuScreen = document.getElementById("menu-screen");
@@ -1102,7 +1075,7 @@
       menuMascot.classList.add("squish");
       phraseIdx = (phraseIdx + 1) % cutePhrases.length;
       mascotSpeech.textContent = cutePhrases[phraseIdx];
-      playPopSfx(620);
+      AudioEngine.playPopSfx(620);
     });
 
     function setReaction(msg) {
@@ -1225,7 +1198,7 @@
         void slot.offsetWidth;
         slot.classList.add("shake");
       }
-      playPopSfx(240);
+      AudioEngine.playPopSfx(240);
       setReaction("Ups, warna beda atau penuh!");
     }
 
@@ -1250,7 +1223,7 @@
           return;
         }
         selectedTubeIdx = idx;
-        playPopSfx(540);
+        AudioEngine.playPopSfx(540);
         setReaction(`Tabung ${idx + 1} diangkat, pilih tujuan!`);
         renderTubes();
         return;
@@ -1258,7 +1231,7 @@
 
       if (selectedTubeIdx === idx) {
         selectedTubeIdx = null;
-        playPopSfx(400);
+        AudioEngine.playPopSfx(400);
         setReaction("Batal memilih tabung.");
         renderTubes();
         return;
@@ -1278,7 +1251,7 @@
 
         selectedTubeIdx = null;
         queuedMoves.push({ from: fromIdx, to: toIdx, color, count: amount });
-        playPopSfx(660);
+        AudioEngine.playPopSfx(660);
         setReaction("Splash~ Menuang cairan!");
         renderTubes();
 
@@ -1288,7 +1261,7 @@
       } else {
         if (logicalTubes[toIdx].length > 0 && !activePour) {
           selectedTubeIdx = toIdx;
-          playPopSfx(500);
+          AudioEngine.playPopSfx(500);
           setReaction(`Ganti ke tabung ${toIdx + 1}!`);
           renderTubes();
         } else {
@@ -1412,7 +1385,7 @@
           if (isTubeCompleted(visualTubes[to])) {
             dstSlot.classList.add("completed", "celebrate");
             spawnSparkles(dstSlot);
-            playPopSfx(820);
+            AudioEngine.playPopSfx(820);
             setReaction("Yeay! Satu tabung penuh! ★");
           }
         }
@@ -1483,4 +1456,77 @@
 
       setTimeout(() => {
         winModal.classList.add("active");
-      },
+      }, 300);
+    }
+
+    function startGame(withMusic) {
+      isMusicMode = withMusic;
+      isGameWon = false;
+      selectedTubeIdx = null;
+      queuedMoves = [];
+      activePour = null;
+      pourCanvas.innerHTML = "";
+
+      visualTubes = cloneTubes(INITIAL_LEVEL);
+      logicalTubes = cloneTubes(INITIAL_LEVEL);
+
+      winModal.classList.remove("active");
+      menuScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+
+      if (isMusicMode) {
+        gameAudioBadge.classList.remove("hidden");
+        AudioEngine.startMusic();
+      } else {
+        gameAudioBadge.classList.add("hidden");
+        AudioEngine.stopMusic();
+      }
+
+      setReaction("Tap tabung untuk menuang!");
+      renderTubes();
+
+      // Hidden timer starts silently in background
+      startTimeMs = performance.now();
+    }
+
+    function returnToMainMenu() {
+      isGameWon = false;
+      activePour = null;
+      queuedMoves = [];
+      selectedTubeIdx = null;
+      pourCanvas.innerHTML = "";
+
+      AudioEngine.stopMusic();
+      winModal.classList.remove("active");
+      gameScreen.classList.add("hidden");
+      menuScreen.classList.remove("hidden");
+    }
+
+    // Event Listeners
+    document.getElementById("btn-start-music").addEventListener("click", () => startGame(true));
+    document.getElementById("btn-start-silent").addEventListener("click", () => startGame(false));
+
+    document.getElementById("btn-back-menu").addEventListener("click", returnToMainMenu);
+    document.getElementById("btn-restart").addEventListener("click", () => {
+      AudioEngine.playPopSfx(480);
+      startGame(isMusicMode);
+    });
+
+    document.getElementById("btn-play-again").addEventListener("click", () => {
+      AudioEngine.playPopSfx(520);
+      startGame(isMusicMode);
+    });
+
+    document.getElementById("btn-switch-mode").addEventListener("click", () => {
+      AudioEngine.playPopSfx(560);
+      startGame(!isMusicMode);
+    });
+
+    document.getElementById("btn-recap-home").addEventListener("click", returnToMainMenu);
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initBackgroundDoodles();
+    });
+  </script>
+</body>
+</html>
