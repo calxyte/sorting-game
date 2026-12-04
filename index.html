@@ -3,24 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Water Sort Puzzle</title>
+  <title>Water Sort - Hand-Drawn Edition</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-dark: #0a0e29;
-      --bg-card: #141a42;
-      --bg-card-border: #2a3475;
-      --accent-gold: #f5b942;
-      --accent-pink: #f48fb1;
-      --accent-blue: #192bc2;
-      --accent-cyan: #4cc9f0;
-      --accent-purple: #7209b7;
-      --text-main: #ffffff;
-      --text-muted: #a6b1e1;
+      --bg-cream: #faf6ee;
+      --bg-card: #fffdf9;
+      --ink-blue: #1e4c9a;
+      --ink-blue-soft: #2e64bf;
+      --ink-red: #d9534f;
+      --ink-dark: #1c2841;
+      --ink-muted: #5a6b8c;
+      --liquid-gold: #f5b942;
+      --liquid-pink: #f48fb1;
+      --liquid-blue: #1e4c9a;
       --tube-w: clamp(48px, 15.2vw, 66px);
-      --tube-h: clamp(185px, 34dvh, 245px);
+      --tube-h: clamp(185px, 34dvh, 242px);
       --tube-gap: clamp(8px, 2.5vw, 18px);
     }
 
@@ -37,14 +37,16 @@
       width: 100%;
       height: 100dvh;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 18%, #161e54 0%, #0a0e29 68%, #06081a 100%);
-      color: var(--text-main);
-      font-family: 'Nunito', sans-serif;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(rgba(30, 76, 154, 0.16) 1.2px, transparent 1.2px);
+      background-size: 20px 20px;
+      color: var(--ink-blue);
+      font-family: 'Patrick Hand', cursive, sans-serif;
       touch-action: manipulation;
     }
 
-    /* Ambient floating bubbles background */
-    .bg-bubbles {
+    /* Subtle floating hand-drawn doodles in background */
+    .bg-doodles {
       position: fixed;
       inset: 0;
       pointer-events: none;
@@ -52,90 +54,107 @@
       z-index: 0;
     }
 
-    .bg-bubble {
+    .bg-doodle-item {
       position: absolute;
-      bottom: -40px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.16), rgba(76, 201, 240, 0.04));
-      animation: floatUp linear infinite;
+      bottom: -45px;
+      opacity: 0.35;
+      animation: floatDoodle linear infinite;
     }
 
-    @keyframes floatUp {
-      0% { transform: translateY(0) scale(0.8); opacity: 0; }
-      15% { opacity: 0.7; }
-      85% { opacity: 0.5; }
-      100% { transform: translateY(-110dvh) scale(1.15); opacity: 0; }
+    @keyframes floatDoodle {
+      0% { transform: translateY(0) rotate(-6deg) scale(0.85); opacity: 0; }
+      15% { opacity: 0.4; }
+      85% { opacity: 0.35; }
+      100% { transform: translateY(-108dvh) rotate(10deg) scale(1.08); opacity: 0; }
     }
 
-    /* Screen Management */
+    /* Screen Container */
     .screen {
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 520px;
+      max-width: 500px;
       height: 100dvh;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
       padding: max(14px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
-      transition: opacity 0.25s ease, transform 0.25s ease;
     }
 
     .screen.hidden {
       display: none;
     }
 
-    /* ================= MENU SCREEN ================= */
+    /* Hand-drawn organic border utility */
+    .sketch-box {
+      border: 2.5px solid var(--ink-blue);
+      border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+      box-shadow: 3px 4px 0px rgba(30, 76, 154, 0.22);
+    }
+
+    /* ================= 1. MENU SCREEN ================= */
     #menu-screen {
       justify-content: space-between;
       align-items: center;
       text-align: center;
-      padding-top: max(28px, env(safe-area-inset-top));
-      padding-bottom: max(28px, env(safe-area-inset-bottom));
+      padding-top: max(22px, env(safe-area-inset-top));
+      padding-bottom: max(24px, env(safe-area-inset-bottom));
+    }
+
+    .menu-top-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.95rem;
+      letter-spacing: 0.6px;
+      color: var(--ink-red);
+      border: 2px dashed var(--ink-red);
+      border-radius: 20px 6px 18px 8px;
+      padding: 3px 14px;
+      background: rgba(255, 253, 249, 0.85);
+      transform: rotate(-1.5deg);
     }
 
     .menu-hero {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
-      margin-top: auto;
-      margin-bottom: auto;
+      gap: 10px;
+      margin: auto 0;
     }
 
-    /* Cute Mascot Droplet */
+    /* Cute Hand-Drawn Droplet Mascot */
     .mascot-wrapper {
       position: relative;
-      width: 126px;
-      height: 132px;
+      width: 136px;
+      height: 142px;
       cursor: pointer;
-      animation: mascotBounce 2.6s ease-in-out infinite;
-      transition: transform 0.15s ease;
+      animation: mascotWobble 2.8s ease-in-out infinite;
     }
 
     .mascot-wrapper:active {
-      transform: scale(0.9) rotate(-4deg);
+      transform: scale(0.92) rotate(-5deg);
     }
 
     .mascot-wrapper.squish {
       animation: mascotSquish 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    @keyframes mascotBounce {
-      0%, 100% { transform: translateY(0) rotate(0deg); }
-      50% { transform: translateY(-10px) rotate(2deg); }
+    @keyframes mascotWobble {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-9px) rotate(2.5deg); }
     }
 
     @keyframes mascotSquish {
       0% { transform: scale(1, 1); }
-      30% { transform: scale(1.22, 0.78) translateY(8px); }
-      60% { transform: scale(0.88, 1.14) translateY(-12px); }
+      30% { transform: scale(1.2, 0.8) translateY(8px); }
+      65% { transform: scale(0.9, 1.12) translateY(-10px); }
       100% { transform: scale(1, 1) translateY(0); }
     }
 
     .mascot-eye {
       transform-origin: center;
-      animation: blinkEye 4s infinite;
+      animation: blinkEye 3.8s infinite;
     }
 
     @keyframes blinkEye {
@@ -143,36 +162,33 @@
       48%, 98% { transform: scaleY(0.1); }
     }
 
-    .mascot-speech {
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      backdrop-filter: blur(6px);
-      padding: 5px 14px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: #d8e2ff;
-      letter-spacing: 0.2px;
-      transition: transform 0.2s ease;
+    .speech-bubble {
+      position: relative;
+      background: var(--bg-card);
+      border: 2px solid var(--ink-blue);
+      border-radius: 18px 24px 16px 22px;
+      padding: 6px 16px;
+      font-size: 1.05rem;
+      color: var(--ink-blue);
+      box-shadow: 2px 3px 0px rgba(30, 76, 154, 0.18);
     }
 
     .game-title {
-      font-family: 'Fredoka', sans-serif;
-      font-size: clamp(2.4rem, 9vw, 3.3rem);
+      font-family: 'Caveat', cursive, sans-serif;
+      font-size: clamp(3rem, 11vw, 4.1rem);
       font-weight: 700;
+      color: var(--ink-blue);
+      line-height: 0.98;
       letter-spacing: 0.5px;
-      background: linear-gradient(180deg, #ffffff 15%, #9be7ff 65%, #f48fb1 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 6px 18px rgba(76, 201, 240, 0.28));
-      line-height: 1.1;
+      text-shadow: 2px 3px 0px rgba(30, 76, 154, 0.14);
+      transform: rotate(-1deg);
     }
 
     .game-subtitle {
-      font-size: 0.95rem;
-      color: var(--text-muted);
-      max-width: 290px;
-      line-height: 1.4;
+      font-size: 1.05rem;
+      color: var(--ink-muted);
+      max-width: 280px;
+      line-height: 1.3;
     }
 
     .menu-actions {
@@ -180,67 +196,67 @@
       max-width: 340px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      margin-bottom: 12px;
+      gap: 13px;
     }
 
     .btn {
       position: relative;
       width: 100%;
       min-height: 56px;
-      padding: 14px 20px;
-      border: none;
-      border-radius: 20px;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 1.1rem;
-      font-weight: 600;
-      color: #fff;
+      padding: 12px 20px;
+      font-family: 'Patrick Hand', cursive, sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease, filter 0.18s ease;
+      border: 2.5px solid var(--ink-blue);
+      border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
 
     .btn:active {
-      transform: scale(0.95) translateY(2px);
+      transform: translate(2px, 3px);
+      box-shadow: 1px 1px 0px var(--ink-blue) !important;
     }
 
-    .btn-primary {
-      background: linear-gradient(135deg, #5e60ce 0%, #4361ee 50%, #4cc9f0 100%);
-      box-shadow: 0 8px 22px rgba(67, 97, 238, 0.45), inset 0 2px 2px rgba(255, 255, 255, 0.35);
+    .btn-blue {
+      background: var(--ink-blue);
+      color: #fffdf9;
+      box-shadow: 4px 5px 0px rgba(30, 76, 154, 0.32);
     }
 
-    .btn-secondary {
-      background: linear-gradient(135deg, #252d68 0%, #1b2252 100%);
-      border: 1.5px solid #3c4899;
-      box-shadow: 0 8px 20px rgba(6, 8, 26, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.14);
-      color: #e4e9ff;
+    .btn-cream {
+      background: var(--bg-card);
+      color: var(--ink-blue);
+      box-shadow: 4px 5px 0px var(--ink-blue);
     }
 
-    .btn-gold {
-      background: linear-gradient(135deg, #f59e0b 0%, #f5b942 100%);
-      color: #181302;
-      box-shadow: 0 8px 22px rgba(245, 185, 66, 0.4), inset 0 2px 2px rgba(255, 255, 255, 0.45);
+    .btn-red {
+      background: var(--ink-red);
+      border-color: var(--ink-dark);
+      color: #fffdf9;
+      box-shadow: 4px 5px 0px var(--ink-dark);
     }
 
-    .headset-tip {
+    .headset-note {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
       padding: 8px 14px;
-      border-radius: 14px;
-      background: rgba(76, 201, 240, 0.1);
-      border: 1px solid rgba(76, 201, 240, 0.25);
-      color: #b8ebff;
-      font-size: 0.8rem;
-      font-weight: 700;
-      line-height: 1.3;
+      background: var(--bg-card);
+      border: 2px dashed var(--ink-blue);
+      border-radius: 16px 8px 18px 10px;
+      color: var(--ink-blue);
+      font-size: 0.96rem;
+      line-height: 1.25;
     }
 
-    /* ================= GAME SCREEN ================= */
+    /* ================= 2. GAMEPLAY SCREEN ================= */
     #game-screen {
       justify-content: space-between;
     }
@@ -250,107 +266,97 @@
       grid-template-columns: auto 1fr auto;
       align-items: center;
       gap: 8px;
-      padding: 6px 4px;
+      padding: 4px 2px;
       z-index: 10;
     }
 
     .header-btn {
       min-height: 44px;
-      padding: 8px 13px;
-      border-radius: 15px;
-      border: 1.5px solid #35418c;
-      background: linear-gradient(180deg, #222b66 0%, #161c47 100%);
-      color: #ffffff;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.88rem;
-      font-weight: 600;
+      padding: 6px 13px;
+      background: var(--bg-card);
+      color: var(--ink-blue);
+      border: 2.5px solid var(--ink-blue);
+      border-radius: 18px 8px 16px 10px;
+      box-shadow: 2px 3px 0px var(--ink-blue);
+      font-family: 'Patrick Hand', cursive, sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.15);
-      transition: transform 0.12s ease;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
     }
 
     .header-btn:active {
-      transform: scale(0.92);
+      transform: translate(2px, 2px);
+      box-shadow: 0px 1px 0px var(--ink-blue);
     }
 
-    .header-title-wrap {
+    .header-center {
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
     }
 
     .header-title {
-      font-family: 'Fredoka', sans-serif;
-      font-size: clamp(1.3rem, 5vw, 1.6rem);
+      font-family: 'Caveat', cursive, sans-serif;
+      font-size: clamp(1.85rem, 6.5vw, 2.35rem);
       font-weight: 700;
-      letter-spacing: 0.4px;
-      color: #ffffff;
-      text-shadow: 0 2px 10px rgba(76, 201, 240, 0.3);
+      color: var(--ink-blue);
+      line-height: 1;
     }
 
-    .audio-badge {
+    .mode-pill {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: #9be7ff;
-      background: rgba(76, 201, 240, 0.12);
-      border: 1px solid rgba(76, 201, 240, 0.25);
-      padding: 2px 10px;
-      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--ink-red);
+      border: 1.5px dashed var(--ink-red);
+      background: var(--bg-card);
+      padding: 1px 10px;
+      border-radius: 12px;
     }
 
-    .audio-badge.hidden {
+    .mode-pill.hidden {
       display: none;
     }
 
-    /* Helper mini mascot reaction bar */
+    /* Reaction strip */
     .reaction-bar {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      min-height: 36px;
+      min-height: 38px;
       margin-top: 4px;
     }
 
-    .mini-drop {
+    .mini-doodle-drop {
       width: 28px;
       height: 28px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      animation: miniFloat 2s ease-in-out infinite;
-    }
-
-    @keyframes miniFloat {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
+      animation: mascotWobble 2.2s ease-in-out infinite;
     }
 
     .reaction-text {
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: #cfd8ff;
-      background: rgba(255, 255, 255, 0.07);
-      padding: 5px 13px;
-      border-radius: 999px;
-      transition: transform 0.18s ease, background 0.18s ease;
+      background: var(--bg-card);
+      border: 2px solid var(--ink-blue);
+      border-radius: 14px 20px 15px 18px;
+      padding: 4px 14px;
+      font-size: 1rem;
+      color: var(--ink-blue);
+      box-shadow: 2px 2px 0px rgba(30, 76, 154, 0.18);
+      transition: transform 0.15s ease;
     }
 
     .reaction-text.pop {
-      transform: scale(1.07);
-      background: rgba(76, 201, 240, 0.2);
-      color: #ffffff;
+      transform: scale(1.06) rotate(-1deg);
     }
 
-    /* Playfield & Tubes */
+    /* Playfield */
     .playfield-wrap {
       position: relative;
       flex: 1;
@@ -370,7 +376,6 @@
       width: 100%;
     }
 
-    /* Pouring stream overlay SVG */
     #pour-canvas {
       position: absolute;
       inset: 0;
@@ -388,165 +393,149 @@
       display: flex;
       justify-content: center;
       align-items: flex-end;
-      /* Smooth quick selection lift */
-      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
       will-change: transform;
     }
 
     .tube-slot.selected {
-      transform: translateY(-22px);
+      transform: translateY(-22px) rotate(-2deg);
       z-index: 15;
     }
 
     .tube-slot.queued-src {
-      outline: 2.5px dashed rgba(76, 201, 240, 0.85);
+      outline: 2.5px dashed var(--ink-red);
       outline-offset: 5px;
-      border-radius: 16px 16px 34px 34px;
+      border-radius: 14px 14px 32px 32px;
     }
 
     .tube-slot.shake {
-      animation: tubeShake 0.3s ease-in-out;
+      animation: tubeShake 0.28s ease-in-out;
     }
 
     @keyframes tubeShake {
       0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-6px) rotate(-3deg); }
-      40% { transform: translateX(6px) rotate(3deg); }
-      60% { transform: translateX(-4px) rotate(-2deg); }
-      80% { transform: translateX(4px) rotate(2deg); }
+      25% { transform: translateX(-6px) rotate(-4deg); }
+      50% { transform: translateX(6px) rotate(4deg); }
+      75% { transform: translateX(-4px) rotate(-2deg); }
     }
 
     .tube-slot.celebrate {
-      animation: tubeCelebrate 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: tubeCelebrate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     @keyframes tubeCelebrate {
       0% { transform: scale(1) translateY(0); }
-      35% { transform: scale(1.08, 0.94) translateY(4px); }
-      65% { transform: scale(0.96, 1.06) translateY(-16px); }
+      35% { transform: scale(1.08, 0.93) translateY(4px); }
+      65% { transform: scale(0.96, 1.06) translateY(-15px); }
       100% { transform: scale(1) translateY(0); }
     }
 
-    /* The Glass Tube Body */
+    /* Hand-drawn test tube glass */
     .tube-glass {
       position: relative;
       width: 100%;
       height: 100%;
-      border-radius: 6px 6px calc(var(--tube-w) * 0.5) calc(var(--tube-w) * 0.5);
-      border: 2.5px solid rgba(132, 179, 255, 0.55);
+      border: 3px solid var(--ink-blue);
       border-top: none;
-      background: linear-gradient(90deg,
-        rgba(255, 255, 255, 0.14) 0%,
-        rgba(255, 255, 255, 0.03) 28%,
-        rgba(255, 255, 255, 0.02) 72%,
-        rgba(132, 179, 255, 0.16) 100%);
-      box-shadow:
-        inset 0 -8px 14px rgba(100, 160, 255, 0.15),
-        0 10px 24px rgba(0, 0, 0, 0.42);
+      border-radius: 4px 6px calc(var(--tube-w) * 0.5) calc(var(--tube-w) * 0.48);
+      background: rgba(255, 253, 249, 0.72);
+      box-shadow: 4px 5px 0px rgba(30, 76, 154, 0.2);
       overflow: hidden;
       display: flex;
       flex-direction: column-reverse;
       padding-top: 12%;
     }
 
-    /* Tube Rim */
+    /* Sketchy rim */
     .tube-rim {
       position: absolute;
-      top: -5px;
-      left: -4px;
-      right: -4px;
-      height: 11px;
-      border-radius: 999px;
-      border: 2.5px solid rgba(154, 196, 255, 0.72);
-      background: linear-gradient(180deg, rgba(205, 228, 255, 0.28), rgba(110, 155, 240, 0.12));
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      top: -6px;
+      left: -5px;
+      right: -5px;
+      height: 12px;
+      border: 3px solid var(--ink-blue);
+      border-radius: 14px 18px 12px 16px;
+      background: var(--bg-card);
+      box-shadow: 2px 2px 0px rgba(30, 76, 154, 0.2);
       pointer-events: none;
       z-index: 5;
     }
 
-    /* Gloss highlight on glass */
+    /* Hand-drawn sketch hatch line on glass */
     .tube-glass::after {
       content: '';
       position: absolute;
-      top: 8%;
+      top: 10%;
       left: 14%;
-      width: 12%;
-      height: 78%;
-      border-radius: 999px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.04));
+      width: 3px;
+      height: 74%;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.65);
       pointer-events: none;
       z-index: 4;
     }
 
-    /* Liquid Layer */
+    /* Liquid Layer with sketchy divider line */
     .liquid-layer {
       position: relative;
       width: 100%;
       height: 25%;
-      transition: height 0.18s ease-out;
+      border-top: 2px solid rgba(30, 76, 154, 0.45);
+      transition: height 0.16s ease-out;
       flex-shrink: 0;
     }
 
-    .liquid-layer.top-surface::before {
-      content: '';
-      position: absolute;
-      top: -4px;
-      left: 0;
-      right: 0;
-      height: 8px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.28);
+    .liquid-layer:first-child {
+      border-bottom: none;
     }
 
-    /* Cute face badge when tube is completed */
+    /* Cute completed tag */
     .tube-done-badge {
       position: absolute;
-      top: -30px;
+      top: -32px;
       left: 50%;
-      transform: translateX(-50%) scale(0);
-      background: #ffd166;
-      color: #1c1500;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.75rem;
+      transform: translateX(-50%) scale(0) rotate(-3deg);
+      background: #fff3c4;
+      border: 2px solid var(--ink-blue);
+      color: var(--ink-blue);
+      font-size: 0.88rem;
       font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      box-shadow: 0 4px 10px rgba(255, 209, 102, 0.45);
+      padding: 1px 9px;
+      border-radius: 12px 6px 14px 8px;
+      box-shadow: 2px 2px 0px var(--ink-blue);
       pointer-events: none;
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
       z-index: 12;
       white-space: nowrap;
     }
 
     .tube-slot.completed .tube-done-badge {
-      transform: translateX(-50%) scale(1);
+      transform: translateX(-50%) scale(1) rotate(-3deg);
     }
 
-    /* Sparkle particles */
     .sparkle {
       position: fixed;
       pointer-events: none;
-      font-size: 1.15rem;
+      font-size: 1.25rem;
       z-index: 50;
       animation: sparklePop 0.65s ease-out forwards;
     }
 
     @keyframes sparklePop {
       0% { transform: translate(0, 0) scale(0.4) rotate(0deg); opacity: 1; }
-      100% { transform: translate(var(--dx), var(--dy)) scale(1.15) rotate(160deg); opacity: 0; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(1.15) rotate(140deg); opacity: 0; }
     }
 
-    /* Bottom safe spacer (clean, no boosters) */
     .bottom-spacer {
-      height: 12px;
+      height: 10px;
     }
 
-    /* ================= WIN MODAL / RECAP ================= */
+    /* ================= 3. WIN RECAP MODAL ================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 8, 24, 0.8);
-      backdrop-filter: blur(8px);
+      background: rgba(28, 40, 65, 0.55);
+      backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -554,7 +543,7 @@
       z-index: 100;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.22s ease;
     }
 
     .modal-backdrop.active {
@@ -564,47 +553,50 @@
 
     .recap-card {
       width: 100%;
-      max-width: 370px;
-      background: linear-gradient(180deg, #192154 0%, #101538 100%);
-      border: 2px solid #3c4aa6;
-      border-radius: 28px;
-      padding: 26px 22px 24px;
+      max-width: 365px;
+      background: var(--bg-cream);
+      background-image: radial-gradient(rgba(30, 76, 154, 0.12) 1px, transparent 1px);
+      background-size: 16px 16px;
+      border: 3px solid var(--ink-blue);
+      border-radius: 26px 14px 28px 16px;
+      padding: 24px 20px 22px;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), inset 0 2px 2px rgba(255, 255, 255, 0.16);
-      transform: scale(0.85) translateY(20px);
-      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 6px 8px 0px var(--ink-blue);
+      transform: scale(0.86) rotate(-1deg);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .modal-backdrop.active .recap-card {
-      transform: scale(1) translateY(0);
+      transform: scale(1) rotate(0deg);
     }
 
     .win-mascot {
-      width: 84px;
-      height: 84px;
-      margin: 0 auto 8px;
-      animation: mascotBounce 1.4s ease-in-out infinite;
+      width: 88px;
+      height: 88px;
+      margin: 0 auto 4px;
+      animation: mascotWobble 1.5s ease-in-out infinite;
     }
 
     .recap-title {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 1.8rem;
+      font-family: 'Caveat', cursive, sans-serif;
+      font-size: 2.5rem;
       font-weight: 700;
-      color: #ffd166;
+      color: var(--ink-blue);
+      line-height: 1.05;
       margin-bottom: 6px;
     }
 
     .recap-mode-tag {
       display: inline-block;
       margin-bottom: 12px;
-      padding: 5px 14px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, rgba(76, 201, 240, 0.22), rgba(114, 9, 183, 0.28));
-      border: 1px solid rgba(76, 201, 240, 0.45);
-      color: #aef0ff;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.92rem;
-      font-weight: 600;
+      padding: 3px 14px;
+      border: 2px dashed var(--ink-red);
+      border-radius: 16px 8px 14px 10px;
+      background: var(--bg-card);
+      color: var(--ink-red);
+      font-size: 1.02rem;
+      font-weight: 700;
+      transform: rotate(-1deg);
     }
 
     .recap-mode-tag.hidden {
@@ -612,31 +604,32 @@
     }
 
     .time-box {
-      background: rgba(10, 14, 41, 0.65);
-      border: 1.5px solid #2b367a;
-      border-radius: 18px;
-      padding: 14px 16px;
-      margin-bottom: 18px;
+      background: var(--bg-card);
+      border: 2.5px solid var(--ink-blue);
+      border-radius: 18px 10px 20px 12px;
+      box-shadow: 3px 4px 0px rgba(30, 76, 154, 0.2);
+      padding: 12px 16px;
+      margin-bottom: 14px;
     }
 
     .time-label {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      font-weight: 700;
-      margin-bottom: 4px;
+      font-size: 0.95rem;
+      color: var(--ink-muted);
+      margin-bottom: 2px;
     }
 
     .time-value {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 1.35rem;
+      font-family: 'Caveat', cursive, sans-serif;
+      font-size: 1.95rem;
       font-weight: 700;
-      color: #ffffff;
+      color: var(--ink-blue);
+      line-height: 1.1;
     }
 
     .recap-headset-note {
-      font-size: 0.78rem;
-      color: #9be7ff;
-      margin-bottom: 14px;
+      font-size: 0.92rem;
+      color: var(--ink-blue);
+      margin-bottom: 12px;
     }
 
     .recap-headset-note.hidden {
@@ -650,110 +643,122 @@
     }
 
     .recap-actions .btn {
-      min-height: 50px;
-      font-size: 1rem;
-      border-radius: 16px;
+      min-height: 48px;
+      font-size: 1.12rem;
     }
 
-    /* Desktop enhancements */
+    /* Desktop hover polish */
     @media (min-width: 600px) {
       :root {
         --tube-w: 68px;
-        --tube-h: 250px;
+        --tube-h: 248px;
         --tube-gap: 20px;
       }
 
       .tube-slot:hover:not(.selected) {
-        transform: translateY(-6px);
+        transform: translateY(-6px) rotate(1deg);
       }
 
       .btn:hover {
-        filter: brightness(1.08);
-        transform: translateY(-2px);
-      }
-
-      .header-btn:hover {
-        filter: brightness(1.12);
+        transform: translate(-1px, -2px);
       }
     }
   </style>
 </head>
 <body>
 
-  <!-- Decorative ambient bubbles -->
-  <div class="bg-bubbles" id="bg-bubbles"></div>
+  <!-- Floating Hand-Drawn Doodles -->
+  <div class="bg-doodles" id="bg-doodles"></div>
 
   <!-- ================= 1. MENU SCREEN ================= -->
   <main id="menu-screen" class="screen">
+    <div class="menu-top-tag">✎ Hand-Drawn Puzzle Edition</div>
+
     <div class="menu-hero">
-      <!-- Cute Interactive Water Droplet Mascot -->
+      <!-- Cute Hand-Drawn Water Droplet Mascot -->
       <div class="mascot-wrapper" id="menu-mascot" title="Tap aku!">
-        <svg viewBox="0 0 140 150" width="100%" height="100%">
-          <defs>
-            <linearGradient id="dropGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#72efdd" />
-              <stop offset="55%" stop-color="#4cc9f0" />
-              <stop offset="100%" stop-color="#4361ee" />
-            </linearGradient>
-          </defs>
-          <!-- Droplet body -->
-          <path d="M70 12 C70 12 22 68 22 100 C22 127 43 144 70 144 C97 144 118 127 118 100 C118 68 70 12 70 12 Z" fill="url(#dropGrad)" />
-          <!-- Gloss shine -->
-          <ellipse cx="47" cy="84" rx="8" ry="18" transform="rotate(-18 47 84)" fill="rgba(255,255,255,0.45)" />
-          <!-- Cute cheeks -->
-          <ellipse cx="45" cy="108" rx="8" ry="5" fill="#ff8fab" opacity="0.75" />
-          <ellipse cx="95" cy="108" rx="8" ry="5" fill="#ff8fab" opacity="0.75" />
+        <svg viewBox="0 0 150 155" width="100%" height="100%">
+          <!-- Soft shadow -->
+          <ellipse cx="75" cy="144" rx="34" ry="6" fill="rgba(30, 76, 154, 0.16)" />
+          <!-- Droplet fill -->
+          <path d="M75 16 C75 16 27 71 27 102 C27 127 48 140 75 140 C102 140 123 127 123 102 C123 71 75 16 75 16 Z"
+                fill="#dff1ff" stroke="#1e4c9a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+          <!-- Sketchy second outline -->
+          <path d="M76 19 C72 25 31 73 30 101 C29 125 50 138 76 138"
+                fill="none" stroke="#1e4c9a" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.6" />
+          <!-- Hand-drawn shine marks -->
+          <path d="M48 76 Q43 90 46 102" stroke="#1e4c9a" stroke-width="3" stroke-linecap="round" fill="none" />
+          <circle cx="51" cy="66" r="2.2" fill="#1e4c9a" />
+          <!-- Cute red doodle cheeks -->
+          <path d="M43 108 L48 104 M47 110 L52 106" stroke="#d9534f" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M98 106 L103 110 M102 104 L107 108" stroke="#d9534f" stroke-width="2.5" stroke-linecap="round" />
           <!-- Eyes -->
           <g class="mascot-eye">
-            <circle cx="53" cy="96" r="6.5" fill="#0a0e29" />
-            <circle cx="55" cy="94" r="2.2" fill="#ffffff" />
+            <circle cx="58" cy="96" r="5.5" fill="#1e4c9a" />
+            <circle cx="59.5" cy="94.5" r="1.8" fill="#ffffff" />
           </g>
           <g class="mascot-eye">
-            <circle cx="87" cy="96" r="6.5" fill="#0a0e29" />
-            <circle cx="89" cy="94" r="2.2" fill="#ffffff" />
+            <circle cx="92" cy="96" r="5.5" fill="#1e4c9a" />
+            <circle cx="93.5" cy="94.5" r="1.8" fill="#ffffff" />
           </g>
-          <!-- Happy smile -->
-          <path d="M62 108 Q70 117 78 108" stroke="#0a0e29" stroke-width="4" stroke-linecap="round" fill="none" />
+          <!-- Cute 'w' cat-like doodle smile -->
+          <path d="M67 107 Q71 113 75 108 Q79 113 83 107" stroke="#1e4c9a" stroke-width="3.2" stroke-linecap="round" fill="none" />
+          <!-- Tiny floating star doodle -->
+          <path d="M122 36 L125 43 L132 45 L125 48 L122 55 L119 48 L112 45 L119 43 Z"
+                fill="#f5b942" stroke="#1e4c9a" stroke-width="2" stroke-linejoin="round" />
         </svg>
       </div>
 
-      <div class="mascot-speech" id="mascot-speech">Plup! Ayo rapikan warnanya~</div>
+      <div class="speech-bubble" id="mascot-speech">Plup~ Ayo pisahkan warnanya!</div>
       <h1 class="game-title">Water Sort</h1>
-      <p class="game-subtitle">Kelompokkan semua warna cairan ke dalam tabungnya masing-masing!</p>
+      <p class="game-subtitle">Tuang dan susun cairan warna-warni ke dalam tabung sampai rapi!</p>
     </div>
 
     <div class="menu-actions">
-      <button class="btn btn-primary" id="btn-start-music" type="button">
-        <span>🎵</span>
+      <button class="btn btn-blue" id="btn-start-music" type="button">
+        <!-- Hand-drawn music note SVG -->
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V5l11-2v13" />
+          <circle cx="6" cy="18" r="3" />
+          <circle cx="17" cy="16" r="3" />
+        </svg>
         <span>Main dengan Lagu</span>
       </button>
 
-      <button class="btn btn-secondary" id="btn-start-silent" type="button">
-        <span>🔇</span>
+      <button class="btn btn-cream" id="btn-start-silent" type="button">
+        <!-- Hand-drawn muted speaker SVG -->
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H2v6h4l5 4V5z" />
+          <line x1="22" y1="9" x2="16" y2="15" />
+          <line x1="16" y1="9" x2="22" y2="15" />
+        </svg>
         <span>Main tanpa Lagu</span>
       </button>
 
-      <div class="headset-tip">
-        <span>🎧</span>
-        <span>Disarankan pakai headset saat main dengan lagu!</span>
+      <div class="headset-note">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1e4c9a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+          <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
+        </svg>
+        <span>Disarankan pakai headset untuk mode lagu!</span>
       </div>
     </div>
   </main>
 
   <!-- ================= 2. GAMEPLAY SCREEN ================= -->
   <section id="game-screen" class="screen hidden">
-    <!-- Clean Header: Back to Menu, Title, Restart (NO stopwatch visible) -->
+    <!-- Clean Header: ONLY Back, Water Sort Title, and Restart (NO stopwatch) -->
     <header class="game-header">
       <button class="header-btn" id="btn-back-menu" type="button" aria-label="Kembali ke Menu">
         <span>←</span>
-        <span>Menu</span>
+        <span>Kembali</span>
       </button>
 
-      <div class="header-title-wrap">
+      <div class="header-center">
         <h2 class="header-title">Water Sort</h2>
-        <div class="audio-badge hidden" id="game-audio-badge">
+        <div class="mode-pill hidden" id="game-audio-badge">
           <span>🎧</span>
-          <span>Mode Lagu Aktif</span>
+          <span>Dengan Lagu</span>
         </div>
       </div>
 
@@ -763,17 +768,18 @@
       </button>
     </header>
 
-    <!-- Cute live reaction strip -->
+    <!-- Cute live doodle reaction strip -->
     <div class="reaction-bar">
-      <div class="mini-drop">
-        <svg viewBox="0 0 40 44" width="24" height="24">
-          <path d="M20 3 C20 3 6 20 6 30 C6 38 12 42 20 42 C28 42 34 38 34 30 C34 20 20 3 20 3 Z" fill="#4cc9f0"/>
-          <circle cx="15" cy="28" r="2.2" fill="#0a0e29"/>
-          <circle cx="25" cy="28" r="2.2" fill="#0a0e29"/>
-          <path d="M17 33 Q20 36 23 33" stroke="#0a0e29" stroke-width="2" stroke-linecap="round" fill="none"/>
+      <div class="mini-doodle-drop">
+        <svg viewBox="0 0 40 44" width="26" height="26">
+          <path d="M20 4 C20 4 7 20 7 29 C7 36 13 40 20 40 C27 40 33 36 33 29 C33 20 20 4 20 4 Z"
+                fill="#dff1ff" stroke="#1e4c9a" stroke-width="2.6"/>
+          <circle cx="15" cy="27" r="2" fill="#1e4c9a"/>
+          <circle cx="25" cy="27" r="2" fill="#1e4c9a"/>
+          <path d="M17 32 Q20 35 23 32" stroke="#1e4c9a" stroke-width="2" stroke-linecap="round" fill="none"/>
         </svg>
       </div>
-      <div class="reaction-text" id="reaction-text">Tap tabung untuk mulai menuang!</div>
+      <div class="reaction-text" id="reaction-text">Tap tabung untuk menuang!</div>
     </div>
 
     <!-- Playfield -->
@@ -789,15 +795,16 @@
   <div class="modal-backdrop" id="win-modal" role="dialog" aria-modal="true">
     <div class="recap-card">
       <div class="win-mascot">
-        <svg viewBox="0 0 140 150" width="100%" height="100%">
-          <path d="M70 12 C70 12 22 68 22 100 C22 127 43 144 70 144 C97 144 118 127 118 100 C118 68 70 12 70 12 Z" fill="#4cc9f0" />
-          <ellipse cx="45" cy="108" rx="8" ry="5" fill="#ff8fab" opacity="0.8" />
-          <ellipse cx="95" cy="108" rx="8" ry="5" fill="#ff8fab" opacity="0.8" />
+        <svg viewBox="0 0 150 155" width="100%" height="100%">
+          <path d="M75 16 C75 16 27 71 27 102 C27 127 48 140 75 140 C102 140 123 127 123 102 C123 71 75 16 75 16 Z"
+                fill="#dff1ff" stroke="#1e4c9a" stroke-width="4" stroke-linejoin="round" />
+          <path d="M43 108 L48 104 M47 110 L52 106" stroke="#d9534f" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M98 106 L103 110 M102 104 L107 108" stroke="#d9534f" stroke-width="2.5" stroke-linecap="round" />
           <!-- Happy curved eyes -->
-          <path d="M46 96 Q53 88 60 96" stroke="#0a0e29" stroke-width="4.5" stroke-linecap="round" fill="none" />
-          <path d="M80 96 Q87 88 94 96" stroke="#0a0e29" stroke-width="4.5" stroke-linecap="round" fill="none" />
-          <!-- Big happy mouth -->
-          <path d="M58 107 Q70 123 82 107 Z" fill="#0a0e29" />
+          <path d="M51 96 Q58 88 65 96" stroke="#1e4c9a" stroke-width="4" stroke-linecap="round" fill="none" />
+          <path d="M85 96 Q92 88 99 96" stroke="#1e4c9a" stroke-width="4" stroke-linecap="round" fill="none" />
+          <!-- Happy mouth -->
+          <path d="M64 106 Q75 120 86 106 Z" fill="#d9534f" stroke="#1e4c9a" stroke-width="2.5" stroke-linejoin="round" />
         </svg>
       </div>
 
@@ -812,23 +819,20 @@
       </div>
 
       <div class="recap-headset-note hidden" id="recap-headset-note">
-        🎧 Gunakan headset untuk pengalaman musik terbaik
+        🎧 Paling asyik dimainkan pakai headset!
       </div>
 
       <div class="recap-actions">
-        <button class="btn btn-gold" id="btn-play-again" type="button">
-          <span>↻</span>
-          <span>Main Lagi</span>
+        <button class="btn btn-blue" id="btn-play-again" type="button">
+          <span>↻ Main Lagi</span>
         </button>
 
-        <button class="btn btn-primary" id="btn-switch-mode" type="button">
-          <span id="switch-mode-icon">🔇</span>
-          <span id="switch-mode-text">Mainkan Tanpa Lagu</span>
+        <button class="btn btn-cream" id="btn-switch-mode" type="button">
+          <span id="switch-mode-text">🔇 Mainkan Tanpa Lagu</span>
         </button>
 
-        <button class="btn btn-secondary" id="btn-recap-home" type="button">
-          <span>🏠</span>
-          <span>Kembali ke Halaman Utama</span>
+        <button class="btn btn-red" id="btn-recap-home" type="button">
+          <span>⌂ Kembali ke Halaman Utama</span>
         </button>
       </div>
     </div>
@@ -848,31 +852,28 @@
     const CUSTOM_MUSIC_URL = "";
     // =========================================================================
 
-    // Color Palette matching reference image (bottom to top)
+    // Color Palette matching the 3 liquid colors in warm hand-drawn tones
     const COLORS = {
       gold: {
         name: "Kuning",
-        fill: "#eab338",
-        gradient: "linear-gradient(180deg, #f7cb56 0%, #e4a825 100%)",
-        stream: "#f2be42"
+        fill: "#f5b942",
+        stream: "#f5b942"
       },
       pink: {
         name: "Pink",
         fill: "#f48fb1",
-        gradient: "linear-gradient(180deg, #f9a8c4 0%, #ef79a1 100%)",
         stream: "#f48fb1"
       },
       blue: {
         name: "Biru",
-        fill: "#1424b8",
-        gradient: "linear-gradient(180deg, #2438db 0%, #0f1c9c 100%)",
-        stream: "#1f32d1"
+        fill: "#2659b5",
+        stream: "#2659b5"
       }
     };
 
     const TUBE_CAPACITY = 4;
 
-    // Initial board matching the reference image (bottom -> top)
+    // Initial board (bottom -> top)
     // Tube 1: Blue, Pink, Gold, Gold
     // Tube 2: Gold, Pink, Blue, Gold
     // Tube 3: Pink, Blue, Pink, Blue
@@ -890,12 +891,11 @@
     let startTimeMs = 0;
     let isGameWon = false;
 
-    // Visual state (rendered on screen) vs Logical state (used for instant 50% queueing)
     let visualTubes = [];
     let logicalTubes = [];
     let selectedTubeIdx = null;
-    let queuedMoves = []; // Queue of { from, to }
-    let activePour = null; // { from, to, color, count, startTime, duration, appliedVisual }
+    let queuedMoves = [];
+    let activePour = null;
 
     // Audio Manager (Custom Audio + Web Audio API Fallback + Cute SFX)
     const AudioEngine = (() => {
@@ -915,7 +915,6 @@
         }
       }
 
-      // Cute bubble pop SFX (subtle, pleasant)
       function playPopSfx(pitch = 520) {
         try {
           ensureContext();
@@ -925,23 +924,21 @@
           const gain = audioCtx.createGain();
           osc.type = "sine";
           osc.frequency.setValueAtTime(pitch, now);
-          osc.frequency.exponentialRampToValueAtTime(pitch * 1.45, now + 0.08);
-          gain.gain.setValueAtTime(0.06, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.frequency.exponentialRampToValueAtTime(pitch * 1.4, now + 0.075);
+          gain.gain.setValueAtTime(0.055, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
           osc.connect(gain);
           gain.connect(audioCtx.destination);
           osc.start(now);
-          osc.stop(now + 0.095);
+          osc.stop(now + 0.09);
         } catch (_) {}
       }
 
-      // Soft ambient fallback melody loop when CUSTOM_MUSIC_URL is empty or fails
       function startFallbackAmbient() {
         stopFallbackAmbient();
         ensureContext();
         if (!audioCtx) return;
 
-        // Pentatonic dreamy chords/notes (Hz)
         const notes = [261.63, 329.63, 392.00, 493.88, 523.25, 392.00, 329.63, 293.66];
         noteStep = 0;
 
@@ -958,7 +955,7 @@
             osc.frequency.setValueAtTime(freq, now);
 
             gain.gain.setValueAtTime(0.0001, now);
-            gain.gain.linearRampToValueAtTime(0.055, now + 0.12);
+            gain.gain.linearRampToValueAtTime(0.05, now + 0.12);
             gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.15);
 
             osc.connect(gain);
@@ -991,7 +988,6 @@
             customAudioEl.loop = true;
             customAudioEl.volume = 0.7;
             customAudioEl.onerror = () => {
-              // Fallback gracefully if custom audio URL/file cannot be loaded
               if (isPlayingMusic) startFallbackAmbient();
             };
             const playPromise = customAudioEl.play();
@@ -1007,7 +1003,6 @@
           }
         }
 
-        // No custom URL provided -> use built-in gentle ambient loop
         startFallbackAmbient();
       }
 
@@ -1042,33 +1037,35 @@
     const recapModeTag = document.getElementById("recap-mode-tag");
     const recapTime = document.getElementById("recap-time");
     const recapHeadsetNote = document.getElementById("recap-headset-note");
-    const btnSwitchMode = document.getElementById("btn-switch-mode");
-    const switchModeIcon = document.getElementById("switch-mode-icon");
     const switchModeText = document.getElementById("switch-mode-text");
 
-    // Create decorative background bubbles
-    function initBackgroundBubbles() {
-      const container = document.getElementById("bg-bubbles");
+    // Floating hand-drawn background doodles (stars, droplets, sparkles)
+    function initBackgroundDoodles() {
+      const container = document.getElementById("bg-doodles");
       container.innerHTML = "";
-      for (let i = 0; i < 14; i++) {
-        const b = document.createElement("div");
-        b.className = "bg-bubble";
-        const size = 10 + Math.random() * 26;
-        b.style.width = `${size}px`;
-        b.style.height = `${size}px`;
-        b.style.left = `${Math.random() * 100}%`;
-        b.style.animationDuration = `${7 + Math.random() * 9}s`;
-        b.style.animationDelay = `${-Math.random() * 10}s`;
-        container.appendChild(b);
+      const svgs = [
+        `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1e4c9a" stroke-width="2"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5Z"/></svg>`,
+        `<svg width="20" height="24" viewBox="0 0 20 24" fill="none" stroke="#1e4c9a" stroke-width="2"><path d="M10 2C10 2 3 10 3 15a7 7 0 0 0 14 0c0-5-7-13-7-13z"/></svg>`,
+        `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d9534f" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>`
+      ];
+
+      for (let i = 0; i < 12; i++) {
+        const d = document.createElement("div");
+        d.className = "bg-doodle-item";
+        d.innerHTML = svgs[i % svgs.length];
+        d.style.left = `${6 + Math.random() * 88}%`;
+        d.style.animationDuration = `${9 + Math.random() * 8}s`;
+        d.style.animationDelay = `${-Math.random() * 12}s`;
+        container.appendChild(d);
       }
     }
 
-    // Cute Menu Mascot Tap Interaction
+    // Mascot Tap Interaction
     const cutePhrases = [
-      "Plup! Ayo rapikan warnanya~",
+      "Plup~ Ayo pisahkan warnanya!",
       "Bloop bloop! Siap main?",
-      "Pakai headset biar makin seru 🎧",
-      "Tuang yang cepat ya! ✨",
+      "Pakai headset biar makin chill 🎧",
+      "Tuang cepat bisa langsung antre! ✨",
       "Hehe geli di-tap! 💧"
     ];
     let phraseIdx = 0;
@@ -1081,7 +1078,6 @@
       AudioEngine.playPopSfx(620);
     });
 
-    // Helper: set cute reaction text in game
     function setReaction(msg) {
       reactionText.textContent = msg;
       reactionText.classList.remove("pop");
@@ -1089,12 +1085,10 @@
       reactionText.classList.add("pop");
     }
 
-    // Deep clone tubes array
     function cloneTubes(tubes) {
       return tubes.map(t => [...t]);
     }
 
-    // Check if a move from -> to is valid on a given tubes state
     function canPour(tubes, fromIdx, toIdx) {
       if (fromIdx === toIdx) return false;
       const src = tubes[fromIdx];
@@ -1105,7 +1099,6 @@
       return src[src.length - 1] === dst[dst.length - 1];
     }
 
-    // Compute how many contiguous top units will pour
     function getPourAmount(tubes, fromIdx, toIdx) {
       const src = tubes[fromIdx];
       const dst = tubes[toIdx];
@@ -1119,41 +1112,38 @@
       return Math.min(streak, space);
     }
 
-    // Check if a single tube is completely sorted (full of 1 color)
     function isTubeCompleted(tube) {
       if (tube.length !== TUBE_CAPACITY) return false;
       return tube.every(c => c === tube[0]);
     }
 
-    // Check entire board win condition
     function checkAllWon(tubes) {
       return tubes.every(t => t.length === 0 || isTubeCompleted(t));
     }
 
-    // Spawn cute sparkles around an element
     function spawnSparkles(targetEl) {
       if (!targetEl) return;
       const rect = targetEl.getBoundingClientRect();
       const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height * 0.25;
-      const icons = ["✨", "⭐", "💧", "🌟"];
+      const cy = rect.top + rect.height * 0.22;
+      const icons = ["✦", "★", "💧", "✧"];
 
       for (let i = 0; i < 7; i++) {
         const sp = document.createElement("div");
         sp.className = "sparkle";
+        sp.style.color = i % 2 === 0 ? "#1e4c9a" : "#d9534f";
         sp.textContent = icons[i % icons.length];
         const angle = (Math.PI * 2 * i) / 7 + (Math.random() * 0.4);
-        const dist = 36 + Math.random() * 44;
+        const dist = 34 + Math.random() * 42;
         sp.style.left = `${cx}px`;
         sp.style.top = `${cy}px`;
         sp.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
-        sp.style.setProperty("--dy", `${Math.sin(angle) * dist - 18}px`);
+        sp.style.setProperty("--dy", `${Math.sin(angle) * dist - 16}px`);
         document.body.appendChild(sp);
-        setTimeout(() => sp.remove(), 680);
+        setTimeout(() => sp.remove(), 660);
       }
     }
 
-    // Render tubes DOM from visualTubes
     function renderTubes() {
       tubesRow.innerHTML = "";
       visualTubes.forEach((tube, idx) => {
@@ -1173,7 +1163,7 @@
 
         const badge = document.createElement("div");
         badge.className = "tube-done-badge";
-        badge.textContent = "Penuh! ✨";
+        badge.textContent = "Penuh! ★";
         slot.appendChild(badge);
 
         const rim = document.createElement("div");
@@ -1183,19 +1173,15 @@
         const glass = document.createElement("div");
         glass.className = "tube-glass";
 
-        tube.forEach((colorKey, layerIdx) => {
+        tube.forEach((colorKey) => {
           const layer = document.createElement("div");
           layer.className = "liquid-layer";
-          if (layerIdx === tube.length - 1) {
-            layer.classList.add("top-surface");
-          }
-          layer.style.background = COLORS[colorKey].gradient;
+          layer.style.backgroundColor = COLORS[colorKey].fill;
           glass.appendChild(layer);
         });
 
         slot.appendChild(glass);
 
-        // Pointer/Tap handler (works instantaneously on both touch and mouse)
         slot.addEventListener("pointerdown", (e) => {
           e.preventDefault();
           handleTubeTap(idx);
@@ -1205,7 +1191,6 @@
       });
     }
 
-    // Shake invalid tube feedback
     function triggerInvalidShake(idx) {
       const slot = tubesRow.querySelector(`.tube-slot[data-index="${idx}"]`);
       if (slot) {
@@ -1214,29 +1199,24 @@
         slot.classList.add("shake");
       }
       AudioEngine.playPopSfx(240);
-      setReaction("Ups, warna beda atau tabung penuh!");
+      setReaction("Ups, warna beda atau penuh!");
     }
 
-    // Handle tapping a tube (supports instant queueing once active pour reaches >= 50%)
+    // Handle tapping a tube (supports instant 2-tube chaining once active pour >= 50%)
     function handleTubeTap(idx) {
       if (isGameWon) return;
 
-      // Determine if input is allowed right now:
-      // Allowed when idle OR when activePour has progressed >= 50% (0.5)
       if (activePour) {
         const elapsed = performance.now() - activePour.startTime;
         const progress = elapsed / activePour.duration;
         if (progress < 0.5) {
-          // Still in the first half of pouring animation
           return;
         }
-        // Prevent queueing more than 1 ahead to keep controls crisp and predictable
         if (queuedMoves.length >= 1) {
           return;
         }
       }
 
-      // Case 1: No source tube currently selected
       if (selectedTubeIdx === null) {
         if (logicalTubes[idx].length === 0) {
           triggerInvalidShake(idx);
@@ -1244,12 +1224,11 @@
         }
         selectedTubeIdx = idx;
         AudioEngine.playPopSfx(540);
-        setReaction(`Tabung ${idx + 1} dipilih, pilih tujuan!`);
+        setReaction(`Tabung ${idx + 1} diangkat, pilih tujuan!`);
         renderTubes();
         return;
       }
 
-      // Case 2: Tapped the same tube -> deselect
       if (selectedTubeIdx === idx) {
         selectedTubeIdx = null;
         AudioEngine.playPopSfx(400);
@@ -1258,7 +1237,6 @@
         return;
       }
 
-      // Case 3: Attempt to pour from selectedTubeIdx -> idx using logicalTubes
       const fromIdx = selectedTubeIdx;
       const toIdx = idx;
 
@@ -1266,7 +1244,6 @@
         const amount = getPourAmount(logicalTubes, fromIdx, toIdx);
         const color = logicalTubes[fromIdx][logicalTubes[fromIdx].length - 1];
 
-        // Update logical state immediately so rapid 2-tube chaining validates accurately
         for (let i = 0; i < amount; i++) {
           logicalTubes[fromIdx].pop();
           logicalTubes[toIdx].push(color);
@@ -1275,14 +1252,13 @@
         selectedTubeIdx = null;
         queuedMoves.push({ from: fromIdx, to: toIdx, color, count: amount });
         AudioEngine.playPopSfx(660);
-        setReaction("Wush! Menuang cairan...");
+        setReaction("Splash~ Menuang cairan!");
         renderTubes();
 
         if (!activePour) {
           startNextPour();
         }
       } else {
-        // Invalid destination: if tapped tube has liquid, smoothly switch selection to it
         if (logicalTubes[toIdx].length > 0 && !activePour) {
           selectedTubeIdx = toIdx;
           AudioEngine.playPopSfx(500);
@@ -1296,7 +1272,7 @@
       }
     }
 
-    // Fast, snappy pouring animation loop (~340ms per pour)
+    // Fast pouring animation (~320ms)
     function startNextPour() {
       if (queuedMoves.length === 0) {
         activePour = null;
@@ -1310,7 +1286,7 @@
         color: move.color,
         count: move.count,
         startTime: performance.now(),
-        duration: 330, // Fast pouring animation (330ms)
+        duration: 320,
         appliedVisual: false
       };
 
@@ -1330,20 +1306,15 @@
 
       if (srcSlot && dstSlot) {
         const playRect = document.getElementById("playfield-wrap").getBoundingClientRect();
-        const srcRect = srcSlot.getBoundingClientRect();
-        const dstRect = dstSlot.getBoundingClientRect();
 
-        // Base un-transformed centers
         const srcBaseX = srcSlot.offsetLeft + srcSlot.offsetWidth / 2;
         const dstBaseX = dstSlot.offsetLeft + dstSlot.offsetWidth / 2;
 
-        // Direction to tilt: if source is left of target, tilt right (+56deg), else tilt left (-56deg)
         const dir = srcBaseX < dstBaseX ? 1 : -1;
         const targetOffsetX = (dstBaseX - srcBaseX) - dir * (srcSlot.offsetWidth * 0.62);
-        const targetOffsetY = -58;
+        const targetOffsetY = -56;
         const targetAngle = dir * 56;
 
-        // Fast ease-in-out curve: move in (0..0.28), pour (0.28..0.78), return (0.78..1.0)
         let moveFactor = 0;
         if (t < 0.28) {
           const p = t / 0.28;
@@ -1362,17 +1333,15 @@
         srcSlot.style.zIndex = "25";
         srcSlot.style.transform = `translate(${curX}px, ${curY}px) rotate(${curAngle}deg)`;
 
-        // Draw falling liquid stream during pouring phase (0.22 -> 0.80)
+        // Hand-drawn outlined pouring stream
         pourCanvas.innerHTML = "";
         if (t >= 0.22 && t <= 0.80) {
           const updatedSrcRect = srcSlot.getBoundingClientRect();
           const updatedDstRect = dstSlot.getBoundingClientRect();
 
-          // Mouth lip position of tilted tube
           const startX = (dir === 1 ? updatedSrcRect.right - 6 : updatedSrcRect.left + 6) - playRect.left;
           const startY = updatedSrcRect.top + 10 - playRect.top;
 
-          // Inside target tube liquid surface
           const endX = (updatedDstRect.left + updatedDstRect.width / 2) - playRect.left;
           const fillRatio = (visualTubes[to].length + 0.5) / TUBE_CAPACITY;
           const endY = (updatedDstRect.bottom - updatedDstRect.height * Math.min(0.85, fillRatio)) - playRect.top;
@@ -1380,18 +1349,29 @@
           const streamProg = Math.min(1, (t - 0.22) / 0.16);
           const curEndY = startY + (endY - startY) * streamProg;
 
-          const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
           const ctrlX = (startX + endX) / 2 + dir * 4;
           const ctrlY = (startY + curEndY) / 2;
-          line.setAttribute("d", `M ${startX} ${startY} Q ${ctrlX} ${ctrlY} ${endX} ${curEndY}`);
-          line.setAttribute("stroke", COLORS[color].stream);
-          line.setAttribute("stroke-width", "7");
-          line.setAttribute("stroke-linecap", "round");
-          line.setAttribute("fill", "none");
-          pourCanvas.appendChild(line);
+          const pathData = `M ${startX} ${startY} Q ${ctrlX} ${ctrlY} ${endX} ${curEndY}`;
+
+          // Ink outline behind stream for doodle look
+          const outline = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          outline.setAttribute("d", pathData);
+          outline.setAttribute("stroke", "#1e4c9a");
+          outline.setAttribute("stroke-width", "10.5");
+          outline.setAttribute("stroke-linecap", "round");
+          outline.setAttribute("fill", "none");
+          pourCanvas.appendChild(outline);
+
+          // Colored liquid inside stream
+          const stream = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          stream.setAttribute("d", pathData);
+          stream.setAttribute("stroke", COLORS[color].stream);
+          stream.setAttribute("stroke-width", "6.5");
+          stream.setAttribute("stroke-linecap", "round");
+          stream.setAttribute("fill", "none");
+          pourCanvas.appendChild(stream);
         }
 
-        // Apply liquid height change cleanly at 50% progress
         if (t >= 0.5 && !activePour.appliedVisual) {
           activePour.appliedVisual = true;
           for (let i = 0; i < count; i++) {
@@ -1399,16 +1379,14 @@
             visualTubes[to].push(color);
           }
 
-          // Update inner liquid layers without destroying the moving srcSlot transform
           updateTubeLayersInPlace(from);
           updateTubeLayersInPlace(to);
 
-          // Celebrate if target tube just got completed!
           if (isTubeCompleted(visualTubes[to])) {
             dstSlot.classList.add("completed", "celebrate");
             spawnSparkles(dstSlot);
             AudioEngine.playPopSfx(820);
-            setReaction("Keren! Satu tabung penuh! 🎉");
+            setReaction("Yeay! Satu tabung penuh! ★");
           }
         }
       }
@@ -1416,7 +1394,6 @@
       if (t < 1) {
         requestAnimationFrame(animatePourFrame);
       } else {
-        // Pour finished
         pourCanvas.innerHTML = "";
         if (srcSlot) {
           srcSlot.style.transform = "";
@@ -1425,7 +1402,6 @@
         activePour = null;
         renderTubes();
 
-        // Check win condition after visual state catches up
         if (queuedMoves.length === 0 && checkAllWon(visualTubes)) {
           handlePuzzleCompleted();
         } else if (queuedMoves.length > 0) {
@@ -1434,7 +1410,6 @@
       }
     }
 
-    // Update liquid DOM inside a single tube without resetting its transform
     function updateTubeLayersInPlace(idx) {
       const slot = tubesRow.querySelector(`.tube-slot[data-index="${idx}"]`);
       if (!slot) return;
@@ -1442,18 +1417,14 @@
       if (!glass) return;
       glass.innerHTML = "";
       const tube = visualTubes[idx];
-      tube.forEach((colorKey, layerIdx) => {
+      tube.forEach((colorKey) => {
         const layer = document.createElement("div");
         layer.className = "liquid-layer";
-        if (layerIdx === tube.length - 1) {
-          layer.classList.add("top-surface");
-        }
-        layer.style.background = COLORS[colorKey].gradient;
+        layer.style.backgroundColor = COLORS[colorKey].fill;
         glass.appendChild(layer);
       });
     }
 
-    // Format elapsed milliseconds into "XX menit YY detik"
     function formatDurationIndonesian(ms) {
       const totalSeconds = Math.max(1, Math.floor(ms / 1000));
       const minutes = Math.floor(totalSeconds / 60);
@@ -1462,7 +1433,6 @@
       return `${pad(minutes)} menit ${pad(seconds)} detik`;
     }
 
-    // Show Win Recap Modal
     function handlePuzzleCompleted() {
       if (isGameWon) return;
       isGameWon = true;
@@ -1470,30 +1440,25 @@
       const elapsedMs = performance.now() - startTimeMs;
       recapTime.textContent = formatDurationIndonesian(elapsedMs);
 
-      // Show "Puzzle dengan Lagu" ONLY when played in music mode
       if (isMusicMode) {
         recapModeTag.classList.remove("hidden");
         recapHeadsetNote.classList.remove("hidden");
-        switchModeIcon.textContent = "🔇";
-        switchModeText.textContent = "Mainkan Tanpa Lagu";
+        switchModeText.textContent = "🔇 Mainkan Tanpa Lagu";
       } else {
         recapModeTag.classList.add("hidden");
         recapHeadsetNote.classList.add("hidden");
-        switchModeIcon.textContent = "🎵";
-        switchModeText.textContent = "Mainkan dengan Lagu";
+        switchModeText.textContent = "🎵 Mainkan dengan Lagu";
       }
 
-      // Celebratory sparkles across tubes
       document.querySelectorAll(".tube-slot.completed").forEach((el, i) => {
         setTimeout(() => spawnSparkles(el), i * 110);
       });
 
       setTimeout(() => {
         winModal.classList.add("active");
-      }, 320);
+      }, 300);
     }
 
-    // Start or Restart Game
     function startGame(withMusic) {
       isMusicMode = withMusic;
       isGameWon = false;
@@ -1517,10 +1482,10 @@
         AudioEngine.stopMusic();
       }
 
-      setReaction("Tap tabung untuk mulai menuang!");
+      setReaction("Tap tabung untuk menuang!");
       renderTubes();
 
-      // Start hidden timer silently in the background
+      // Hidden timer starts silently in background
       startTimeMs = performance.now();
     }
 
@@ -1537,7 +1502,7 @@
       menuScreen.classList.remove("hidden");
     }
 
-    // Button Event Listeners
+    // Event Listeners
     document.getElementById("btn-start-music").addEventListener("click", () => startGame(true));
     document.getElementById("btn-start-silent").addEventListener("click", () => startGame(false));
 
@@ -1559,9 +1524,8 @@
 
     document.getElementById("btn-recap-home").addEventListener("click", returnToMainMenu);
 
-    // Initialize ambient background on load
     window.addEventListener("DOMContentLoaded", () => {
-      initBackgroundBubbles();
+      initBackgroundDoodles();
     });
   </script>
 </body>
