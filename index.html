@@ -662,16 +662,6 @@
       .btn:hover {
         transform: translate(-1px, -2px);
       }
-      /* Player YouTube tersembunyi (hanya audio yang terdengar) */
-      #yt-player-wrap {
-        position: fixed;
-        left: -9999px;
-        bottom: 0;
-        width: 200px;
-        height: 200px;
-        opacity: 0;
-        pointer-events: none;
-      }
     }
   </style>
 </head>
@@ -679,7 +669,6 @@
 
   <!-- Floating Hand-Drawn Doodles -->
   <div class="bg-doodles" id="bg-doodles"></div>
-  <div id="yt-player-wrap" aria-hidden="true"><div id="yt-player"></div></div>
 
   <!-- ================= 1. MENU SCREEN ================= -->
   <main id="menu-screen" class="screen">
@@ -851,99 +840,16 @@
 
   <script>
     // =========================================================================
-// === MUSIK LATAR (YouTube) ===
-const YT_VIDEO_ID = "WWXcpWliHSY";
-const YT_START_SEC = 32;
-
-const AudioEngine = (() => {
-  let audioCtx = null;
-  let ytPlayer = null;
-  let ytReady = false;
-  let wantPlay = false;
-
-  function ensureContext() {
-    if (!audioCtx) {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (Ctx) audioCtx = new Ctx();
-    }
-    if (audioCtx && audioCtx.state === "suspended") {
-      audioCtx.resume().catch(() => {});
-    }
-  }
-
-  function playPopSfx(pitch = 520) {
-    try {
-      ensureContext();
-      if (!audioCtx) return;
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(pitch, now);
-      osc.frequency.exponentialRampToValueAtTime(pitch * 1.4, now + 0.075);
-      gain.gain.setValueAtTime(0.055, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.09);
-    } catch (_) {}
-  }
-
-  function beginFromStart() {
-    try {
-      ytPlayer.seekTo(YT_START_SEC, true);
-      ytPlayer.playVideo();
-    } catch (_) {}
-  }
-
-  window.onYouTubeIframeAPIReady = () => {
-    ytPlayer = new YT.Player("yt-player", {
-      videoId: YT_VIDEO_ID,
-      width: 200,
-      height: 200,
-      playerVars: {
-        start: YT_START_SEC,
-        controls: 0,
-        disablekb: 1,
-        playsinline: 1,
-        rel: 0,
-        modestbranding: 1
-      },
-      events: {
-        onReady: () => {
-          ytReady = true;
-          ytPlayer.setVolume(70);
-          if (wantPlay) beginFromStart();
-        },
-        onStateChange: (e) => {
-          // Loop: kalau habis, ulang lagi dari detik 32
-          if (e.data === YT.PlayerState.ENDED && wantPlay) beginFromStart();
-        }
-      }
-    });
-  };
-
-  // Muat YouTube IFrame API
-  const tag = document.createElement("script");
-  tag.src = "https://www.youtube.com/iframe_api";
-  document.head.appendChild(tag);
-
-  function startMusic() {
-    wantPlay = true;
-    ensureContext();
-    if (ytReady) beginFromStart();
-  }
-
-  function stopMusic() {
-    wantPlay = false;
-    if (ytReady) {
-      try { ytPlayer.pauseVideo(); } catch (_) {}
-    }
-  }
-
-  return { startMusic, stopMusic, playPopSfx };
-})();
+    // === MASUKKAN LAGU KAMU DI SINI ===
+    // =========================================================================
+    // Ganti nilai CUSTOM_MUSIC_URL di bawah ini dengan lagu pilihanmu sendiri!
+    // Contoh 1 (file satu folder dengan index.html): const CUSTOM_MUSIC_URL = "lagu-kamu.mp3";
+    // Contoh 2 (link URL file audio langsung):       const CUSTOM_MUSIC_URL = "https://example.com/musik.mp3";
+    // Contoh 3 (data Base64 audio):                  const CUSTOM_MUSIC_URL = "data:audio/mp3;base64,...";
+    //
+    // Catatan: Jika dikosongkan ("") atau file gagal dimuat, game otomatis
+    // memutar melodi lo-fi/ambient lembut bawaan agar tetap berjalan tanpa error.
+    const CUSTOM_MUSIC_URL = "";
     // =========================================================================
 
     // Color Palette matching the 3 liquid colors in warm hand-drawn tones
@@ -992,7 +898,128 @@ const AudioEngine = (() => {
     let activePour = null;
 
     // Audio Manager (Custom Audio + Web Audio API Fallback + Cute SFX)
+    const AudioEngine = (() => {
+      let customAudioEl = null;
+      let audioCtx = null;
+      let ambientTimer = null;
+      let isPlayingMusic = false;
+      let noteStep = 0;
 
+      function ensureContext() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function playPopSfx(pitch = 520) {
+        try {
+          ensureContext();
+          if (!audioCtx) return;
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(pitch, now);
+          osc.frequency.exponentialRampToValueAtTime(pitch * 1.4, now + 0.075);
+          gain.gain.setValueAtTime(0.055, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } catch (_) {}
+      }
+
+      function startFallbackAmbient() {
+        stopFallbackAmbient();
+        ensureContext();
+        if (!audioCtx) return;
+
+        const notes = [261.63, 329.63, 392.00, 493.88, 523.25, 392.00, 329.63, 293.66];
+        noteStep = 0;
+
+        const playStep = () => {
+          if (!isPlayingMusic || !audioCtx) return;
+          try {
+            const now = audioCtx.currentTime;
+            const freq = notes[noteStep % notes.length];
+            noteStep++;
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.05, now + 0.12);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.15);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 1.2);
+          } catch (_) {}
+        };
+
+        playStep();
+        ambientTimer = setInterval(playStep, 780);
+      }
+
+      function stopFallbackAmbient() {
+        if (ambientTimer) {
+          clearInterval(ambientTimer);
+          ambientTimer = null;
+        }
+      }
+
+      function startMusic() {
+        stopMusic();
+        isPlayingMusic = true;
+        ensureContext();
+
+        const trimmedUrl = (CUSTOM_MUSIC_URL || "").trim();
+        if (trimmedUrl.length > 0) {
+          try {
+            customAudioEl = new Audio(trimmedUrl);
+            customAudioEl.loop = true;
+            customAudioEl.volume = 0.7;
+            customAudioEl.onerror = () => {
+              if (isPlayingMusic) startFallbackAmbient();
+            };
+            const playPromise = customAudioEl.play();
+            if (playPromise && typeof playPromise.catch === "function") {
+              playPromise.catch(() => {
+                if (isPlayingMusic) startFallbackAmbient();
+              });
+            }
+            return;
+          } catch (_) {
+            startFallbackAmbient();
+            return;
+          }
+        }
+
+        startFallbackAmbient();
+      }
+
+      function stopMusic() {
+        isPlayingMusic = false;
+        stopFallbackAmbient();
+        if (customAudioEl) {
+          try {
+            customAudioEl.pause();
+            customAudioEl.currentTime = 0;
+          } catch (_) {}
+          customAudioEl = null;
+        }
+      }
+
+      return { startMusic, stopMusic, playPopSfx };
+    })();
 
     // DOM Elements
     const menuScreen = document.getElementById("menu-screen");
@@ -1104,14 +1131,14 @@ const AudioEngine = (() => {
       for (let i = 0; i < 7; i++) {
         const sp = document.createElement("div");
         sp.className = "sparkle";
-        sp..color = i % 2 === 0 ? "#1e4c9a" : "#d9534f";
+        sp.style.color = i % 2 === 0 ? "#1e4c9a" : "#d9534f";
         sp.textContent = icons[i % icons.length];
         const angle = (Math.PI * 2 * i) / 7 + (Math.random() * 0.4);
         const dist = 34 + Math.random() * 42;
-        sp..left = `${cx}px`;
-        sp..top = `${cy}px`;
-        sp..setProperty("--dx", `${Math.cos(angle) * dist}px`);
-        sp..setProperty("--dy", `${Math.sin(angle) * dist - 16}px`);
+        sp.style.left = `${cx}px`;
+        sp.style.top = `${cy}px`;
+        sp.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+        sp.style.setProperty("--dy", `${Math.sin(angle) * dist - 16}px`);
         document.body.appendChild(sp);
         setTimeout(() => sp.remove(), 660);
       }
@@ -1149,7 +1176,7 @@ const AudioEngine = (() => {
         tube.forEach((colorKey) => {
           const layer = document.createElement("div");
           layer.className = "liquid-layer";
-          layer..backgroundColor = COLORS[colorKey].fill;
+          layer.style.backgroundColor = COLORS[colorKey].fill;
           glass.appendChild(layer);
         });
 
@@ -1303,8 +1330,8 @@ const AudioEngine = (() => {
         const curY = targetOffsetY * moveFactor;
         const curAngle = targetAngle * moveFactor;
 
-        srcSlot..zIndex = "25";
-        srcSlot..transform = `translate(${curX}px, ${curY}px) rotate(${curAngle}deg)`;
+        srcSlot.style.zIndex = "25";
+        srcSlot.style.transform = `translate(${curX}px, ${curY}px) rotate(${curAngle}deg)`;
 
         // Hand-drawn outlined pouring stream
         pourCanvas.innerHTML = "";
@@ -1369,8 +1396,8 @@ const AudioEngine = (() => {
       } else {
         pourCanvas.innerHTML = "";
         if (srcSlot) {
-          srcSlot..transform = "";
-          srcSlot..zIndex = "";
+          srcSlot.style.transform = "";
+          srcSlot.style.zIndex = "";
         }
         activePour = null;
         renderTubes();
@@ -1393,7 +1420,7 @@ const AudioEngine = (() => {
       tube.forEach((colorKey) => {
         const layer = document.createElement("div");
         layer.className = "liquid-layer";
-        layer..backgroundColor = COLORS[colorKey].fill;
+        layer.style.backgroundColor = COLORS[colorKey].fill;
         glass.appendChild(layer);
       });
     }
