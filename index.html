@@ -771,7 +771,7 @@
           <circle cx="6" cy="18" r="3" />
           <circle cx="17" cy="16" r="3" />
         </svg>
-        <span>Main dengan Lagu</span>
+        <span>Main dengan Musik</span>
       </button>
 
       <button class="btn btn-cream" id="btn-start-silent" type="button">
@@ -780,7 +780,7 @@
           <line x1="22" y1="9" x2="16" y2="15" />
           <line x1="16" y1="9" x2="22" y2="15" />
         </svg>
-        <span>Main tanpa Lagu</span>
+        <span>Main tanpa Musik</span>
       </button>
 
       <div class="headset-note">
@@ -788,7 +788,7 @@
           <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
           <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
         </svg>
-        <span>Disarankan pakai headset untuk mode lagu!</span>
+        <span>Disarankan pakai headset untuk pakai musik!</span>
       </div>
     </div>
   </main>
@@ -805,7 +805,7 @@
         <h2 class="header-title">Water Sort</h2>
         <div class="mode-pill hidden" id="game-audio-badge">
           <span>🎧</span>
-          <span>Dengan Lagu</span>
+          <span>Dengan Musik</span>
         </div>
       </div>
 
@@ -853,7 +853,7 @@
 
       <h3 class="recap-title">Yeay! Selesai!</h3>
 
-      <div class="recap-mode-tag hidden" id="recap-mode-tag">Puzzle dengan Lagu</div>
+      <div class="recap-mode-tag hidden" id="recap-mode-tag">Puzzle dengan Musik</div>
 
       <div class="time-box">
         <div class="time-label">Waktu Pengerjaan</div>
@@ -870,7 +870,7 @@
         </button>
 
         <button class="btn btn-cream" id="btn-switch-mode" type="button">
-          <span id="switch-mode-text">🔇 Mainkan Tanpa Lagu</span>
+          <span id="switch-mode-text">🔇 Mainkan Tanpa Musik</span>
         </button>
 
         <button class="btn btn-red" id="btn-recap-home" type="button">
@@ -1497,11 +1497,11 @@
       if (isMusicMode) {
         recapModeTag.classList.remove("hidden");
         recapHeadsetNote.classList.remove("hidden");
-        switchModeText.textContent = "🔇 Mainkan Tanpa Lagu";
+        switchModeText.textContent = "🔇 Mainkan Tanpa Musik";
       } else {
         recapModeTag.classList.add("hidden");
         recapHeadsetNote.classList.add("hidden");
-        switchModeText.textContent = "🎵 Mainkan dengan Lagu";
+        switchModeText.textContent = "🎵 Mainkan dengan Musik";
       }
 
       document.querySelectorAll(".tube-slot.completed").forEach((el, i) => {
